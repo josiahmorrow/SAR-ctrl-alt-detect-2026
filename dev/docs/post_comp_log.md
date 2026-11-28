@@ -1709,3 +1709,38 @@ Next: rp1 = ar1 with REPOSITION_MAX_M 0.0 (report from where the camera confirms
 Hypothesis: a camera-confirmed victim at <= stop distance is a find in hand; repositioning risks it.
 General justification (rule 7): holds in any world. Risk: more reports from > 1.0 m of the marker.
 rp1co1 = rp1 + co1 target claims. jobs34, 36 runs, started 07:47.
+
+
+## 29/11/2026 09:10 AEST: rp1 (ar1 + no reposition before report), 180 s, seeds 0-5
+
+| Run | Small /4 | Medium /4 | Large /5 (repaired) | False/run S, M, L |
+|---|---|---|---|---|
+| b180 (reference) | 2.50 | 2.17 | 1.83 | |
+| ar1 (reference) | 2.17 | 2.00 | 2.50 | 0, 1.00, 0.50 |
+| rp1 | 1.83 | 2.17 | 2.33 | 0.17, 0.33, 0 |
+
+Verdict: not kept. Equal to b180 on medium, above on large, below on small (S0 0/4: robot2 beached
+at 36 s before any report). Differences from ar1 are inside seed noise.
+
+What rp1 did do: 0 repositions; large victim4 now reported in L0, L1, L4, L5 (ar1: L0, L1, L4);
+medium false reports fell from 1.00 to 0.33 per run and every medium report bar M5 is true.
+No dr5 arrival report fired on large in rp1.
+
+What it did not fix: BEACHING IS THE DOMINANT LOSS in the ar1 family. New tool tiltwhere.py
+(first tilt >= 11 deg per robot, where, in what state):
+- large robot1 tilted 100-136 s in 5 of 6 rp1 seeds and 4 of 6 ar1 seeds, always around
+  (3.4-4.2, 2.7-3.7) in the controller frame, i.e. on or beside victim4, either on the way to its
+  estimate (L2, L3 at t = 22 s, before any sighting) or leaving it for the next waypoint.
+- small robot2 beached at S0 (36 s) and S5 (60 s) around (3-4, -3 to -4), beside victims 2/3.
+- b180 (old estimates, ARRIVE_VIDEO_M 1.6): one long tilt in 18 runs (L3).
+So driving to 0.6 m of the estimate puts the robot on the body. The estimate is the centroid of the
+DENIM patch (the legs), the lidar does not see a lying body, and exp07 body painting only covers what
+the camera saw at report time.
+
+Foundation consequence (Joe's plan for today): the flyover has to give the planner each victim's
+footprint, not just a point. Next offline step: dev/tools prototype that returns, per kept cluster,
+the ground-frame principal axis and length of the denim patch; score axis and extent against truth
+with eval_harness before wiring anything in. Then: keep-out capsule in the nav grid plus a stand-off
+approach from the side.
+
+rp1co1 (rp1 + co1 target claims) running, done about 10:00.

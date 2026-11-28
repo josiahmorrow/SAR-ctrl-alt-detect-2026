@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+rp1_M4,medium,1,4,180,2,4,0.594,0.638,0.233,1.0,0.515,0.5,0.423,0.99,103.9,0.099,57.9,2,0.262,0.767,0.56,115.8,2,41,0,0,0,32.9 174.8,2,0,480.9,ok
