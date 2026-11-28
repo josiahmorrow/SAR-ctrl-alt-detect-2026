@@ -1672,3 +1672,40 @@ within the 1.0 m radius for an estimate error up to about 0.3-0.7 m
 depending on direction. Risks: false report where the estimate is more
 than about 0.5 m out (medium v2 1.07 m, large v4 0.91 m) and on unseen
 worlds wherever the localiser reports a non-victim.
+
+
+## 29/11/2026 07:45 AEST: to2, ar1, ar1co2 (180 s, seeds 0-5, v2 estimates, large on repaired copy)
+
+| Run | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| b180 (reference) | 2.50 | 2.17 | 1.83 | |
+| v2d4 (reference) | 1.50 | 1.33 | 2.83 | |
+| to2 (to1 + STALL_ABANDON) | 1.83 | 1.17 | 2.17 | 0, 0, 0.50 |
+| ar1 (dr5, ARRIVE_VIDEO_M 0.6) | 2.17 | 2.00 | 2.50 | 0, 1.00, 0.50 |
+| ar1co2 (ar1 + shared body position) | 2.33 | 2.00 (n=5, M4 no result file) | 2.50 | 0.17, 0.80, 0.33 |
+
+Verdict: neither beats b180 on all three worlds (small and medium are below it, large above). Not kept.
+ar1 is the best balanced v2-estimate controller so far (total 6.67 vs b180 6.50, v2d4 5.66), but the
+differences are inside seed noise (sd 0.8-0.9, n=6). to2 rejected.
+
+co2 never fired in any ar1co2 run (0 `partner-body`, 0 `co2 report withheld`), so ar1co2 = ar1 plus
+simulator noise. No evidence for or against co2.
+
+Arrival reports (dr5), ar1: 5 fired. True: L4 robot1 at (13.32,-0.85), S1 robot2 at (8.94,6.80); both
+were victims not otherwise found. False: M2, M4, M5 robot2 at (16.76,-15.87), 1.1-1.4 m from victim1
+(the v2 estimate that is 1.07 m out). One dr4 licensed report (ar1co2 S0), true.
+
+DEFECT FOUND (reposition before report). On large, robot1 confirms victim4 on camera at 0.75 m
+(t = 25 s), then instead of reporting starts "repositioning toward estimate (5.25,2.77)", drives onto
+a low obstacle at about (3.7,3.5), tilts 17-19 deg and stays high-centred to the end of the mission.
+ar1 L3 and L5: victim never reported and robot1 lost from 22-28 s. L0: reported first, repositioned a
+second time (own report did not consume the estimate, 1.29 m > 1.0 m dedup), same beaching at 33 s.
+Same in ar1co2. That is 3 of 6 large seeds with one robot dead for 150 s. The homing state never
+times out because the tilt guard `continue`s before `_approach_victim`. beach.py under-reports this
+(telemetry tilt field), so it showed "tilted 0 s" for L0.
+Small: robot2 beached at S2 (101 s) and S5 (60 s).
+
+Next: rp1 = ar1 with REPOSITION_MAX_M 0.0 (report from where the camera confirms, never reposition).
+Hypothesis: a camera-confirmed victim at <= stop distance is a find in hand; repositioning risks it.
+General justification (rule 7): holds in any world. Risk: more reports from > 1.0 m of the marker.
+rp1co1 = rp1 + co1 target claims. jobs34, 36 runs, started 07:47.
