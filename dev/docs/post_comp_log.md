@@ -1786,3 +1786,20 @@ Slots: b180 reference on seeds 6-11 (jobs35) started 10:01, to tighten the basel
 
 make_bd1.py (dev/experiments): flyover_dr v3 records LAST_SHAPES (object centroid, axis, length, width; return value and estimates unchanged, checked on small and large); preflight writes sim_logs/victim_shapes.json (graded CSV untouched); controller paints each shape into the persistent low-obstacle layer (capsule +/-1.1 m x +/-0.3 m along the axis, disc r 0.5 m if length/width < 1.5) and ARRIVE_VIDEO_M goes 0.6 -> 0.9. Low cells are soft cost (30 per cell), so nothing is ever sealed off. Reports stay camera-confirmed; the dr5 arrival report (0.7 m) can no longer fire. About 60 changed lines. Two changes in one experiment (keep-out and arrival radius) because either alone is incoherent: the waypoint sits inside the keep-out.
 No separate smoke run (slots busy with b180 seeds 6-11); chain_bd1.ps1 installs v3, rebuilds pristine and starts jobs36 (bd1 seeds 0-5 S/M/L, 180 s) when jobs35 ends, about 11:10. b180 seeds 6-11 confirmed on the old vendored estimates (S6 waypoints match S0).
+
+
+## 29/11/2026 11:20 AEST: b180 extended to 12 seeds; the baseline was flattered by seeds 0-5
+
+(The previous entry is stamped 10:35; the mini's clock read about 10:10.)
+
+| b180 (exp24, old estimates, 180 s) | Small /4 | Medium /4 | Large /5 (repaired) |
+|---|---|---|---|
+| seeds 0-5 | 2.50 | 2.17 | 1.83 |
+| seeds 6-11 | 1.50 | 1.67 | 1.17 |
+| all 12 | 2.00 (sd 1.00) | 1.92 (sd 0.49) | 1.50 (sd 0.50) |
+
+False reports per run over 12 seeds: 0.33 / 0.83 / 0.25.
+
+Consequence: every 'not kept' verdict since 28/11 compared 6-seed candidates against a 6-seed baseline that sat about half a victim above its own 12-seed mean on small. Paired on seeds 0-5 those verdicts stand as measured, but n=6 cannot resolve differences under about 0.5-0.8 victims (small sd 1.0). From here: the reference is the 12-seed b180 (2.00 / 1.92 / 1.50) and a candidate is judged on 12 seeds. ar1 (2.17 / 2.00 / 2.50), ar1co2 (2.33 / 2.00 / 2.50), rp1 (1.83 / 2.17 / 2.33) and rp1co1 (2.00 / 2.20 / 2.17) are all at or above that on 6 seeds, which is suggestive, not established: their seeds 6-11 have not been run.
+
+bd1 pristine built 11:17: estimates identical to v2, victim_shapes.json present for all three worlds. jobs36 (bd1 seeds 0-5) started 11:17:50.
