@@ -1744,3 +1744,39 @@ with eval_harness before wiring anything in. Then: keep-out capsule in the nav g
 approach from the side.
 
 rp1co1 (rp1 + co1 target claims) running, done about 10:00.
+
+
+## 29/11/2026 10:05 AEST: rp1co1; flyover body-shape prototype (offline)
+
+rp1co1 (rp1 + co1 target claims), 180 s, seeds 0-5: small 2.00, medium 2.20 (n=5, M0 no result
+file), large 2.17 (repaired). b180 2.50 / 2.17 / 1.83. Not kept. co1 fired 3 times in 17 runs
+(`co1 waypoint` 3, `partner-claim` 0), so this is rp1 plus noise. Beaching unchanged: large robot1
+tilted 82-136 s in L1, L2, L3, L5; small robot2 in S4, S5.
+
+Body shape from the flyover (dev/tools/make_flyover_body.py -> flyover_body.py, check_body.py).
+Same localiser as flyover_dr v2; per kept cluster also the PCA axis, length and width of the denim
+patch and of the connected blue-green object, in the origin-mat frame. Scored against truth
+(scoring only), 13 victims:
+
+- The scored marker lies close to the object's long axis: across-axis offset median 0.09 m,
+  max 0.39 m (large victim4), 11 of 13 within 0.25 m.
+- Along the axis the marker is anywhere from -0.80 to +1.00 m from the object centroid, and the
+  sign is not known from the shape (the denim does not say which end the torso is).
+- Using the whole blue-green object instead of the denim centroid as the point estimate changes
+  little: mean error 0.41 m vs 0.44 m; large victim3 0.21 -> 0.08, large victim2 0.60 -> 0.68.
+- Axis is poorly defined for two near-round patches (medium victim3 0.27 x 0.21 m, large victim1
+  0.58 x 0.23 m is fine); use a disc when length / width < 1.5.
+
+Reading: the flyover can give the planner a LINE the body lies on (a capsule about +/-1.1 m along
+the axis, about 0.35 m half-width), not a full footprint. That is enough for (a) a keep-out so the
+route to and past the estimate does not cross the body, and (b) a broadside viewing point beside
+the estimate, which is also the best camera view. It is not enough to report on position from the
+side: at 0.7 m off the axis the marker can be up to 1.2 m away. So reports stay camera-confirmed.
+Rule 7: justification is geometric (a lying body is elongated and the marker is on it); the +/-1.1 m
+and 0.35 m figures come from these 13 victims and are flagged as tuned.
+
+Next: bd1 on rp1. flyover_dr returns the axis; preflight writes a side file next to the CSV (the
+graded CSV format is untouched); controller paints each capsule as a persistent low obstacle and
+replaces each video waypoint with the reachable broadside point 0.8 m off the axis.
+
+Slots: b180 reference on seeds 6-11 (jobs35) started 10:01, to tighten the baseline.
