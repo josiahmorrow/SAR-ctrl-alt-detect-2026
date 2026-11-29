@@ -68,8 +68,9 @@ io.open(sys.argv[2], "w", encoding="utf-8", newline="").write(s)
 s = io.open(sys.argv[3], encoding="utf-8").read()
 rep('''                print(f"[preflight] victim estimates from flyover_dr: {len(_dv)}")''',
     '''                try:
+                    import json as _json   # the hook is also run lifted, without module globals
                     with open(os.path.join(pm.SIM_LOGS, "victim_shapes.json"), "w") as _f:
-                        json.dump([[float(_q) for _q in _s] for _s in
+                        _json.dump([[float(_q) for _q in _s] for _s in
                                    getattr(flyover_dr, "LAST_SHAPES", [])], _f)
                 except Exception as e:
                     print(f"[preflight] note: no body shapes written ({e})")

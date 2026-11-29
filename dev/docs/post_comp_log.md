@@ -1803,3 +1803,12 @@ False reports per run over 12 seeds: 0.33 / 0.83 / 0.25.
 Consequence: every 'not kept' verdict since 28/11 compared 6-seed candidates against a 6-seed baseline that sat about half a victim above its own 12-seed mean on small. Paired on seeds 0-5 those verdicts stand as measured, but n=6 cannot resolve differences under about 0.5-0.8 victims (small sd 1.0). From here: the reference is the 12-seed b180 (2.00 / 1.92 / 1.50) and a candidate is judged on 12 seeds. ar1 (2.17 / 2.00 / 2.50), ar1co2 (2.33 / 2.00 / 2.50), rp1 (1.83 / 2.17 / 2.33) and rp1co1 (2.00 / 2.20 / 2.17) are all at or above that on 6 seeds, which is suggestive, not established: their seeds 6-11 have not been run.
 
 bd1 pristine built 11:17: estimates identical to v2, victim_shapes.json present for all three worlds. jobs36 (bd1 seeds 0-5) started 11:17:50.
+
+
+## 29/11/2026 11:45 AEST: first bd1 queue aborted (my bug), restarted as a day-long batch
+
+jobs36 aborted at 11:40 after 4 runs. victim_shapes.json was empty for small and large: make_pristine runs the preflight hook lifted out of the module, where the global `json` does not exist (NameError, caught, file left at 0 bytes). Medium had shapes only because the controller re-runs its own preflight in-run on that world. So bd1 S0, S1, L0 ran with ARRIVE_VIDEO_M 0.9 and NO keep-out; results moved to dev/eval/runs/_invalid_bd1 and not counted (for the record: S 2, 2; L0 4/5). Fix: local `import json as _json` in the hook. Lesson: check the side file's size, not just its existence.
+
+Joe 29/11 11:33-11:35: weekly usage at 86 %, so check in ONCE A DAY from now and read the Usage page from the mini at each check (stop threshold 93 % all-models, my default). No parallel agents until the reset (Mon 19:59).
+
+jobs37 (chain_bd1b.ps1, 144 runs, about 9 h at 3 slots, 180 s): bd1 seeds 0-11; rp1 6-11; ar1 6-11; then seeds 12-17 for bd1, b180, rp1, ar1. Judge each on 12 (then 18) seeds against b180 12-seed 2.00 / 1.92 / 1.50.
