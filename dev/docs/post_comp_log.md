@@ -1780,3 +1780,9 @@ graded CSV format is untouched); controller paints each capsule as a persistent 
 replaces each video waypoint with the reachable broadside point 0.8 m off the axis.
 
 Slots: b180 reference on seeds 6-11 (jobs35) started 10:01, to tighten the baseline.
+
+
+## 29/11/2026 10:35 AEST: bd1 built and queued
+
+make_bd1.py (dev/experiments): flyover_dr v3 records LAST_SHAPES (object centroid, axis, length, width; return value and estimates unchanged, checked on small and large); preflight writes sim_logs/victim_shapes.json (graded CSV untouched); controller paints each shape into the persistent low-obstacle layer (capsule +/-1.1 m x +/-0.3 m along the axis, disc r 0.5 m if length/width < 1.5) and ARRIVE_VIDEO_M goes 0.6 -> 0.9. Low cells are soft cost (30 per cell), so nothing is ever sealed off. Reports stay camera-confirmed; the dr5 arrival report (0.7 m) can no longer fire. About 60 changed lines. Two changes in one experiment (keep-out and arrival radius) because either alone is incoherent: the waypoint sits inside the keep-out.
+No separate smoke run (slots busy with b180 seeds 6-11); chain_bd1.ps1 installs v3, rebuilds pristine and starts jobs36 (bd1 seeds 0-5 S/M/L, 180 s) when jobs35 ends, about 11:10. b180 seeds 6-11 confirmed on the old vendored estimates (S6 waypoints match S0).
