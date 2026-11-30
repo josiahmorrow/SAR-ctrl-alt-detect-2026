@@ -5,7 +5,7 @@ $root = "$env:USERPROFILE\projects\sar"
 $o = "$root\sar-env\_eval"
 while ($true) {
     $l = Get-Content "$o\q_parN.log" -Tail 6
-    if (($l -match 'done bd[12]_').Count -gt 0 -and ($l[-1] -match 'all done')) { break }
+    if (($l -match 'done bd[34]_').Count -gt 0 -and ($l[-1] -match 'all done')) { break }
     Start-Sleep 30
 }
 Start-Sleep 20

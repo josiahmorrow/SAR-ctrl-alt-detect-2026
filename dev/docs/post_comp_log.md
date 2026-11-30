@@ -1854,3 +1854,12 @@ Joe 30/11 20:40, on my two suggested relaxations (longer mission time; repaired 
 Neither wastes it. (1) The repaired large world is already what every large figure since 28/11 was measured on; those figures simply become the reference. Results on the original are kept and labelled (0.00-0.25 of 5). (2) Mission time: 180 s stays as the like-for-like comparison so the week's 18-seed tables remain valid, and each candidate is ALSO reported at 600 s (the pre-28/11 development length, harness already supports it). This supersedes rule 1 and, for large, rule 2 as the target conditions; rules 3-7 are unchanged. Every result is labelled with its mission length and world copy.
 
 jobs40 (chain_x6.ps1, after jobs39): 600 s, seeds 0-5, S/M/L-repaired: x6b (ps_kept), x6ar1, x6rp1, x6bd2. 72 runs, about 10 h.
+
+
+## 30/11/2026 21:20 AEST: the medium stall IS the planner (I was wrong at 20:45)
+
+Correction to the 20:45 entry: with the recording-path fix in place medium no longer re-analyses in-run, and bd1/bd2 medium STILL stalled, at sim t = 17 s. The in-run re-analysis was real and is fixed, but it was not the cause of the timeouts.
+
+Cause (make_bd3.py header): the route goal sits inside the keep-out (30 per cell). A* with a unit-cost heuristic then expands everything within about 90 cells of slack; on medium's 20 m routes that blows NAV_ASTAR_BUDGET, _plan_path returns None, and navigate_step re-plans on every tick at full budget. Small and large routes are short enough to finish.
+
+jobs39 aborted 21:15 (bd2 S0 2/4, L0 3/5 moved to runs/_invalid_bd2). bd3 = bd1 + goal snapped to the nearest non-low, non-wall cell + no tick-rate retry after a failed plan + ARRIVE_VIDEO_M 0.75; bd4 = same with 0.6. jobs39b: bd3 and bd4, S/M/L, seeds 0-11, 180 s, medium first. Then chain_x6 -> jobs40 at 600 s (x6b, x6ar1, x6rp1, x6bd3; seeds 0-5).
