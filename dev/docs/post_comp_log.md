@@ -1845,3 +1845,12 @@ bd1 medium 18/18 timeouts: NOT a planner stall. make_pristine.restore left the m
 bd1 large false reports: robot2 homes on victim2 from the stand-off and reports at 1.08 m (camera depth cannot go below about 0.62 m, robot centre is further back, and the marker is 0.63 m along the body from the object centroid). rp1 reported the same victim true at 0.71 m after arriving within 0.6 m of the estimate.
 
 jobs39 (48 runs, started 20:42): bd1 medium seeds 0-11 (the missing world), and bd2 = bd1 with ARRIVE_VIDEO_M back at 0.6 (keep-out kept for routing; A* enters the capsule by its short side, i.e. broadside), S/M/L seeds 0-11. This separates the two changes that bd1 bundled.
+
+
+## 30/11/2026 20:50 AEST: JOE CHANGED THE TEST CONDITIONS
+
+Joe 30/11 20:40, on my two suggested relaxations (longer mission time; repaired large world as the reference): 'the last two recommendations I will say go with, ONLY if these would not waste the effort you have put in this past week.'
+
+Neither wastes it. (1) The repaired large world is already what every large figure since 28/11 was measured on; those figures simply become the reference. Results on the original are kept and labelled (0.00-0.25 of 5). (2) Mission time: 180 s stays as the like-for-like comparison so the week's 18-seed tables remain valid, and each candidate is ALSO reported at 600 s (the pre-28/11 development length, harness already supports it). This supersedes rule 1 and, for large, rule 2 as the target conditions; rules 3-7 are unchanged. Every result is labelled with its mission length and world copy.
+
+jobs40 (chain_x6.ps1, after jobs39): 600 s, seeds 0-5, S/M/L-repaired: x6b (ps_kept), x6ar1, x6rp1, x6bd2. 72 runs, about 10 h.
