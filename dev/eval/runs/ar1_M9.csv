@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+ar1_M9,medium,1,9,180,3,4,0.614,0.661,0.299,1.0,0.515,0.75,0.484,0.75,92.9,0.23,36.8,2,0.262,0.767,0.56,110.3,4,39,0,0,0,37.9 70.9 169.9,4,1,400.2,ok

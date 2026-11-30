@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+b180_L13,large,1,13,180,2,5,0.578,0.615,0.276,1.0,0.469,0.4,0.456,0.99,98.0,0.185,42.2,2,0.776,0.162,4.95,84.4,2,23,0,1,4,46.5 149.4,2,0,732.4,ok

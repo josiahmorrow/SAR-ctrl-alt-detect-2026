@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+ar1_S11,small,1,11,180,4,4,0.768,0.819,0.502,1.0,0.718,1.0,0.467,0.99,95.9,0.521,16.3,2,0.56,0.875,0.27,65.1,4,40,0,0,0,35.8 88.9 128.1 131.0,4,0,270.2,ok

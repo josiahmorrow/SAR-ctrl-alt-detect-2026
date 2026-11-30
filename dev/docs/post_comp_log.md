@@ -1812,3 +1812,23 @@ jobs36 aborted at 11:40 after 4 runs. victim_shapes.json was empty for small and
 Joe 29/11 11:33-11:35: weekly usage at 86 %, so check in ONCE A DAY from now and read the Usage page from the mini at each check (stop threshold 93 % all-models, my default). No parallel agents until the reset (Mon 19:59).
 
 jobs37 (chain_bd1b.ps1, 144 runs, about 9 h at 3 slots, 180 s): bd1 seeds 0-11; rp1 6-11; ar1 6-11; then seeds 12-17 for bd1, b180, rp1, ar1. Judge each on 12 (then 18) seeds against b180 12-seed 2.00 / 1.92 / 1.50.
+
+
+## 30/11/2026 11:40 AEST: jobs37 results on 18 seeds (180 s, large on repaired copy)
+
+| Run | Small /4 | Medium /4 | Large /5 | False/run S, M, L | Robots tilted >= 60 s (S, M, L of 18 runs) |
+|---|---|---|---|---|---|
+| b180 | 1.94 (sd 1.03) | 1.89 (0.66) | 1.44 (0.60) | 0.33, 0.78, 0.22 | 3, 2, 3 |
+| ar1 | 2.06 (1.13) | 2.11 (0.74) | 2.17 (1.12) | 0.17, 0.72, 0.72 | 4, 0, 10 |
+| rp1 | 1.71 (1.02, n=17) | 2.17 (0.69) | 2.28 (0.80) | 0.06, 0.39, 0.33 | 9, 0, 11 |
+| bd1 | 2.33 (0.88) | NO RESULT (18 of 18 timed out) | 2.00 (0.71, n=16) | 0.22, n/a, 2.12 | 6, 0, 0 |
+
+Reading (standard error of an 18-seed mean is about 0.25 small, 0.16 medium, 0.2 large):
+- ar1 is at or above b180 on all three: +0.12 small (noise), +0.22 medium (about 1 SE), +0.73 large (clear). Not 'beyond noise on all three', so ps_kept is unchanged; it is the best all-round candidate.
+- rp1: clear on large (+0.84), +0.28 medium, -0.23 small (noise), fewest false reports.
+- bd1: the keep-out does what it was built for on large (long tilts 11 of 18 -> 0) and gives the best small (2.33), but (a) every medium run timed out at about 840 s wall with no result, so the controller is stalling the simulation there (suspect: A* with the goal inside the soft-cost keep-out, the degenerate-search case the planner comment warns about); (b) on large robot2 reports victim2 from 1.08 m and victim3 from 1.1-1.4 m, false every time, 2.1 false reports per run, and finds fall to 2.00. bd1 is NOT usable as built.
+- 90 % is nowhere near: best per world is 58 % small, 54 % medium, 46 % large.
+
+Usage page: not readable from the mini (built-in browser is not signed in to claude.ai).
+
+jobs38 started 11:40: b180, ar1, rp1 on the ORIGINAL untouched large world (SAR_LARGE_FIX=0, tags b180o/ar1o/rp1o), seeds 0-11, 36 runs. Purpose: rule 1/2 validation figures on the untouched world. Next (after the usage reset): diagnose the bd1 medium stall and the stand-off report distance.
