@@ -1832,3 +1832,16 @@ Reading (standard error of an 18-seed mean is about 0.25 small, 0.16 medium, 0.2
 Usage page: not readable from the mini (built-in browser is not signed in to claude.ai).
 
 jobs38 started 11:40: b180, ar1, rp1 on the ORIGINAL untouched large world (SAR_LARGE_FIX=0, tags b180o/ar1o/rp1o), seeds 0-11, 36 runs. Purpose: rule 1/2 validation figures on the untouched world. Next (after the usage reset): diagnose the bd1 medium stall and the stand-off report distance.
+
+
+## 30/11/2026 20:45 AEST: original large world; bd1 medium stall explained; bd2 queued
+
+Usage after the reset: 1 % weekly, 2 % Fable (read from the mini's built-in browser).
+
+Original untouched large world (SAR_LARGE_FIX=0, 180 s, seeds 0-11): b180o 0.00/5, ar1o 0.25/5, rp1o 0.25/5. On the world as shipped (two coincident floors) nothing finds victims; every large figure above is on the repaired dev copy and does not validate under rule 2.
+
+bd1 medium 18/18 timeouts: NOT a planner stall. make_pristine.restore left the main environment's recording path in .last_recording; in sar-env2/3 the path did not match, so the controller re-analysed the flyover inside every small/medium run there (this is also the unexplained 'medium re-runs its preflight' from the cln diagnostic). Wall clock only, sim time unaffected, until flyover_dr v3 made the medium analysis long enough to hit run_batch's wall timeout at sim t = 10.8 s. Fix (dev tool only): restore() stamps this environment's recording path (fix_pristine_path.py). Earlier results are unaffected in sim terms: the in-run analysis used the same code and gave the same estimates.
+
+bd1 large false reports: robot2 homes on victim2 from the stand-off and reports at 1.08 m (camera depth cannot go below about 0.62 m, robot centre is further back, and the marker is 0.63 m along the body from the object centroid). rp1 reported the same victim true at 0.71 m after arriving within 0.6 m of the estimate.
+
+jobs39 (48 runs, started 20:42): bd1 medium seeds 0-11 (the missing world), and bd2 = bd1 with ARRIVE_VIDEO_M back at 0.6 (keep-out kept for routing; A* enters the capsule by its short side, i.e. broadside), S/M/L seeds 0-11. This separates the two changes that bd1 bundled.

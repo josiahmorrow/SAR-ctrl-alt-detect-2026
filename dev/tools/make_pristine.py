@@ -144,6 +144,7 @@ def restore(world):
     pm = _modules()
     rec = os.path.join(SIM_LOGS, ".last_recording")
     first = open(rec).read().splitlines()[0]
+    first = os.path.join(REPO, "recordings", os.path.basename(first.strip()))
     with open(rec, "w") as f:
         f.write(f"{first}\n{pm._code_stamp()}\n")
     for name in ("victim_location_estimates.csv", "map_estimate.png"):
