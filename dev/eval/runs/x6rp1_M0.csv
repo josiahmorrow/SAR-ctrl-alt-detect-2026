@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+x6rp1_M0,medium,1,0,600,3,4,0.592,0.71,0.021,1.0,0.515,0.75,0.39,0.99,109.9,0.006,127.3,2,0.262,0.767,0.56,382.0,3,67,0,0,0,31.3 69.6 228.6,3,0,1263.7,ok

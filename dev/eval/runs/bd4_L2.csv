@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+bd4_L2,large,1,2,180,3,5,0.706,0.671,0.343,1.0,0.788,0.6,0.664,0.75,60.5,0.318,28.7,2,0.776,0.799,0.46,86.0,4,22,0,0,0,32.6 70.7 78.2,4,1,670.1,ok

@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+x6ar1_S2,small,1,2,600,3,4,0.624,0.63,0.043,1.0,0.718,0.75,0.389,0.75,110.0,0.049,75.2,2,0.56,0.875,0.27,225.6,4,49,0,0,0,36.0 146.9 147.1,4,1,1058.0,ok

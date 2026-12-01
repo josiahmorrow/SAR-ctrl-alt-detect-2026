@@ -1863,3 +1863,41 @@ Correction to the 20:45 entry: with the recording-path fix in place medium no lo
 Cause (make_bd3.py header): the route goal sits inside the keep-out (30 per cell). A* with a unit-cost heuristic then expands everything within about 90 cells of slack; on medium's 20 m routes that blows NAV_ASTAR_BUDGET, _plan_path returns None, and navigate_step re-plans on every tick at full budget. Small and large routes are short enough to finish.
 
 jobs39 aborted 21:15 (bd2 S0 2/4, L0 3/5 moved to runs/_invalid_bd2). bd3 = bd1 + goal snapped to the nearest non-low, non-wall cell + no tick-rate retry after a failed plan + ARRIVE_VIDEO_M 0.75; bd4 = same with 0.6. jobs39b: bd3 and bd4, S/M/L, seeds 0-11, 180 s, medium first. Then chain_x6 -> jobs40 at 600 s (x6b, x6ar1, x6rp1, x6bd3; seeds 0-5).
+
+
+## 01/12/2026 11:45 AEST: bd3/bd4 at 180 s (12 seeds) and the first 600 s table (6 seeds)
+
+Usage read from the mini: 7 % of the week.
+
+180 s, seeds 0-11, large on the repaired copy (daily.py; "long tilt" = a robot tilted >= 11 deg for 60 s or more):
+
+| Run | Small /4 | Medium /4 | Large /5 | False/run S, M, L | Long-tilt runs S, M, L (of 12) |
+|---|---|---|---|---|---|
+| b180 | 2.00 | 1.92 | 1.50 | 0.33, 0.83, 0.25 | 1, 0, 1 |
+| ar1 | 2.08 | 2.08 | 2.25 | 0.08, 0.67, 0.58 | 4, 0, 6 |
+| rp1 | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 | 6, 0, 7 |
+| bd3 (keep-out, arrive 0.75) | 1.25 | 1.50 | 2.67 | 0.83, 0.83, 0.75 | 0, 0, 2 |
+| bd4 (keep-out, arrive 0.6) | 1.42 | 1.67 | 2.50 | 0.92, 0.58, 1.17 | 0, 3, 2 |
+
+600 s, seeds 0-5, large on the repaired copy:
+
+| Run | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| x6b (baseline) | 2.67 | 2.33 | 2.50 (n=4, 2 timeouts) | 0.50, 1.00, 1.00 |
+| x6ar1 | 2.50 | 2.33 | 3.50 | 0.83, 1.33, 2.17 |
+| x6rp1 | 2.50 | 2.60 (n=5) | 3.67 | 0.67, 0.60, 1.00 |
+| x6bd3 | 1.83 | 1.83 | 3.80 (n=5) | 1.33, 1.00, 3.20 |
+
+Reading:
+- The planner fix works: no medium timeouts in bd3/bd4.
+- Keep-out round every body removes long tilts on small and (mostly) large and gives the best large at both
+  lengths, but costs 0.6-0.75 victims on small and medium with about 0.6-0.9 false reports per run: the robot
+  is held off its own target and reports from just over 1 m. Not adoptable as is.
+- rp1 is the best all-round controller at both lengths. vs baseline at 180 s: 0 / +0.33 / +0.92; at 600 s:
+  -0.17 / +0.27 / +1.17. Its weakness is beaching (7 of 12 large runs, 6 of 12 small).
+- More than tripling the mission time adds only about 0.5 (small, medium) to 1.3 (large) victims. Best at
+  600 s: 67 % small (baseline), 65 % medium (rp1), 76 % large (bd3). Time is not the main limiter.
+
+Next, bd5 (make_bd5.py): keep-out for every flyover body except the one being driven to. Approach and
+report as rp1; the other bodies, and the reported one once the target moves on, are kept out.
+jobs41: bd5 180 s seeds 0-11. jobs42 at 600 s: x6bd5 seeds 0-5; x6b and x6rp1 seeds 6-11 (to 12 seeds).
