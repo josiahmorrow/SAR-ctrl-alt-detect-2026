@@ -1901,3 +1901,40 @@ Reading:
 Next, bd5 (make_bd5.py): keep-out for every flyover body except the one being driven to. Approach and
 report as rp1; the other bodies, and the reported one once the target moves on, are kept out.
 jobs41: bd5 180 s seeds 0-11. jobs42 at 600 s: x6bd5 seeds 0-5; x6b and x6rp1 seeds 6-11 (to 12 seeds).
+
+
+## 02/12/2026 11:40 AEST: bd5; baseline and rp1 on 12 seeds at 600 s; keep-out line closed
+
+Usage: 12 % of the week. (The Usage page is now a settings overlay; get_page_text needs max_chars 5000.)
+
+180 s, seeds 0-11, large repaired:
+
+| Run | Small /4 | Medium /4 | Large /5 | False/run S, M, L | Long-tilt runs S, M, L |
+|---|---|---|---|---|---|
+| b180 | 2.00 | 1.92 | 1.50 | 0.33, 0.83, 0.25 | 1, 0, 1 of 12 |
+| rp1 | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 | 6, 0, 7 of 12 |
+| bd5 (keep-out except target) | 2.08 | 1.75 | 2.64 (n=11) | 0.00, 0.58, 1.00 | 5, 1, 8 of 11-12 |
+
+600 s, large repaired:
+
+| Run | Seeds | Small /4 | Medium /4 | Large /5 |
+|---|---|---|---|---|
+| x6b | 12 | 2.58 | 2.25 | 2.38 (n=8, 4 timeouts) |
+| x6rp1 | 12 | 2.33 | 2.55 (n=11) | 3.60 (n=10) |
+| x6ar1 | 6 | 2.50 | 2.33 | 3.50 |
+| x6bd3 | 6 | 1.83 | 1.83 | 3.80 (n=5) |
+| x6bd5 | 6 | 2.50 | 1.83 | 3.33 |
+
+(bd5 seed 0 overlapped a duplicate queue for a few minutes on 01/12; dropping it does not change the reading.)
+
+Verdict: bd5 is not an improvement on rp1 (+0.08 / -0.50 / +0.22 at 180 s, more false reports on large) and
+does not reduce beaching, which confirms that robots beach on the body they are driving TO, not on bodies
+they pass. The flyover keep-out line (bd1-bd5) is closed: it helps large only when it also holds the robot off
+its target, and that costs small and medium. flyover_dr v3's shapes stay available.
+rp1 remains the best all-round controller: vs baseline +0 / +0.33 / +0.92 at 180 s and -0.25 / +0.30 / +1.22
+at 600 s (12 seeds). Best at 600 s is now 65 % small (baseline), 64 % medium (rp1), 72-76 % large.
+
+Next, tg1/tg2 (make_tg1.py, on rp1): within 1.5 m of a flyover estimate the tilt guard reacts at 6 deg after
+0.10 s (tg1) or 8 deg after 0.20 s (tg2) instead of 11 deg after 0.35 s. Two settings to see the sensitivity
+(rule 7: these are thresholds; the justification is that a small pitch beside a known body means a wheel is
+on it). jobs43: 180 s seeds 0-11; jobs44: 600 s seeds 0-5. Started 11:32, done about 20:00.
