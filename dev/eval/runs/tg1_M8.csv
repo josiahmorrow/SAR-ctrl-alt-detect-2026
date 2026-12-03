@@ -1,0 +1,2 @@
+tag,world,run,seed,mission_s,victims_found,victims_total,overall,finding,efficiency,coordination,extraction,ratio,time_score,confidence,avg_time_s,dist_score,dist_per_victim,robots_contributing,map_score,victim_est_score,avg_loc_err_m,total_distance_m,messages,coverage_pct,explore_events,abandoned,tilt_events,found_times,reports,false_reports,wall_clock_s,status
+tg1_M8,medium,1,8,180,4,4,0.694,0.817,0.416,1.0,0.515,1.0,0.462,0.99,96.9,0.382,24.1,2,0.262,0.767,0.56,96.3,4,40,0,0,0,31.8 70.0 142.0 143.8,4,0,339.7,ok

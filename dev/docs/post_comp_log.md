@@ -1938,3 +1938,45 @@ Next, tg1/tg2 (make_tg1.py, on rp1): within 1.5 m of a flyover estimate the tilt
 0.10 s (tg1) or 8 deg after 0.20 s (tg2) instead of 11 deg after 0.35 s. Two settings to see the sensitivity
 (rule 7: these are thresholds; the justification is that a small pitch beside a known body means a wheel is
 on it). jobs43: 180 s seeds 0-11; jobs44: 600 s seeds 0-5. Started 11:32, done about 20:00.
+
+
+## 03/12/2026 11:40 AEST: tg1/tg2; loss accounting for rp1; sr1 queued
+
+Usage: 16 % of the week.
+
+180 s, seeds 0-11, large repaired:
+
+| Run | Small /4 | Medium /4 | Large /5 | False/run S, M, L | Long-tilt runs S, M, L (of 12) |
+|---|---|---|---|---|---|
+| rp1 | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 | 6, 0, 7 |
+| tg1 (6 deg, 0.10 s near a body) | 1.83 | 1.92 | 2.75 | 1.00, 0.83, 0.83 | 0, 1, 4 |
+| tg2 (8 deg, 0.20 s near a body) | 2.33 | 2.00 | 2.08 | 0.08, 0.42, 0.25 | 2, 1, 7 |
+
+600 s, seeds 0-5: x6rp1 2.50 / 2.60 / 3.67; x6tg1 1.67 / 1.83 / 3.50 (large n=4); x6tg2 2.40 / 2.67 / 3.33.
+
+Verdict: not kept. An earlier tilt reaction does cut long tilts (tg1: 13 -> 5 runs) but finds do not follow:
+tg1 loses on small and medium with about one false report per run, tg2 is rp1 within noise. Nothing since
+rp1 has moved finds by more than seed noise (sd about 0.9, so the standard error of a 12-seed mean is about
+0.26). Controller tweaks to the approach have plateaued.
+
+Loss accounting (missed.py -> misscat.py, rp1, 180 s, seeds 0-11): 76 missed victim-runs of 156.
+
+| World | Missed | A never within 3 m | B within 3 m, never seen | C within 1.0 m and seen, no true report | D seen, never closer than 1 m |
+|---|---|---|---|---|---|
+| small | 24 of 48 | 4 | 9 | 8 | 3 |
+| medium | 21 of 48 | 8 | 6 | 4 | 3 |
+| large | 31 of 60 | 16 | 2 | 8 | 5 |
+
+- A (28): navigation or time. Large victims 1 and 3 are never approached in 8 of 12 runs each; medium victim2 5.
+- B (17): the robot gets near but the camera never registers the victim (small victims 3 and 4, medium 1).
+- C (20): the robot is inside the scoring radius, sees the victim, and does not score. Blocks logged:
+  cooldown 29, near-prior-report 12. Mostly a beached robot beside the body (tilt guard pre-empts homing).
+  Caveat: distances are from odometry, which drifts on a stuck robot.
+- D (11): seen but not closed in on.
+If every C became a find: +0.67 small, +0.33 medium, +0.67 large per run, i.e. about 67 %, 65 %, 62 % at 180 s.
+Even with C and D both recovered the ceiling is about 73 / 71 / 70 %; 90 % needs A and B, i.e. navigation and
+perception, not reporting policy.
+
+sr1 (make_sr1.py, on rp1): while the tilt guard has held the robot for 3 s or more, three consecutive camera
+candidates within 1.0 m are reported from where it is (exact-double and false-positive-zone checks kept).
+jobs45: 180 s seeds 0-11; jobs46: 600 s seeds 0-11. Started 11:32, done about 18:15.
