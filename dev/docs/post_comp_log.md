@@ -1980,3 +1980,38 @@ perception, not reporting policy.
 sr1 (make_sr1.py, on rp1): while the tilt guard has held the robot for 3 s or more, three consecutive camera
 candidates within 1.0 m are reported from where it is (exact-double and false-positive-zone checks kept).
 jobs45: 180 s seeds 0-11; jobs46: 600 s seeds 0-11. Started 11:32, done about 18:15.
+
+
+## 04/12/2026 11:45 AEST: sr1; the limiter is navigation to specific rooms
+
+Usage: 21 % of the week.
+
+| Run (12 seeds, large repaired) | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| rp1, 180 s | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 |
+| sr1, 180 s | 2.50 | 2.25 | 2.00 | 0.42, 0.58, 0.58 |
+| x6rp1, 600 s | 2.33 | 2.55 (n=11) | 3.60 (n=10) | 0.75, 0.82, 1.20 |
+| x6sr1, 600 s | 2.42 | 2.75 | 3.62 (n=8, 4 timeouts) | 1.33, 0.67, 1.75 |
+
+sr1 fired ('sr1 stuck report' in 19 robot logs across both lengths). Category C (inside radius, seen, not
+scored) at 180 s: small 8 -> 4, medium 4 -> 4, large 8 -> 13. Verdict: not kept. +0.50 small, 0 medium,
+-0.42 large at 180 s; +0.09 / +0.20 / +0.02 at 600 s; more false reports throughout. Net within noise.
+That is the seventh variant since rp1 (bd3, bd4, bd5, tg1, tg2, sr1, plus rp1co1) that does not separate
+from rp1 on 12 seeds.
+
+Navigation outcomes for the flyover waypoints (navfail.py, rp1, 12 seeds, 24 robot-runs per world):
+
+| World | 180 s: skipped after timeouts | Targets skipped most (count) | 600 s: same targets skipped |
+|---|---|---|---|
+| small | 24 skips, 11 'Trapped' events | (2.1,5.9) 10, (8.9,6.8) 7 | (8.9,6.8) 13, (2.1,5.9) 12 |
+| medium | 23 skips | (9.1,-26.5) 12, (16.8,-15.9) 9 | (9.1,-26.5) 14, (16.8,-15.9) 12 |
+| large | 19 skips, 28 'Trapped' events | (15.7,-7.0) 8, (8.8,2.4) 7 | (15.7,-7.0) 11, (8.8,2.4) 9 |
+
+The same two flyover targets per world are abandoned in most runs at 180 s AND at 600 s (a count above 12
+means both robots gave up on it in some runs). More time does not get the robots into those rooms. This is
+the structural limit: about half the victims sit behind a route the robots do not find. It matches
+categories A and B of the loss accounting (45 of 76 misses) and Joe's 'foundation first' point of 28/11.
+
+Mini left idle: no further approach/report variants are worth a day of runs. Next is a diagnosis of WHY
+those six targets are not reached (trajectories against the true walls, offline), then a navigation design
+for Joe's approval (likely more than 300 lines or a planner change, so it is his call under the brief).
