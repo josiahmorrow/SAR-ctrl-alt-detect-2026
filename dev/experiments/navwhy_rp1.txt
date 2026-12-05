@@ -1,0 +1,135 @@
+small target (2.13,5.91): true clearance at target 1.49 m
+  wall slabs within 4 m (centre, extent): (0.3,4.0) 2.4x0.2; (1.6,2.8) 0.2x2.2; (3.2,7.5) 1.0x0.2; (1.6,4.0) 0.2x0.2; (0.8,7.5) 3.7x0.2; (-0.9,5.7) 0.2x3.5
+  s0     82s on target, trapped x1: closest 2.7 m at (0.9,3.5) t=118, walls between 1, clearance 0.35 | last (-0.9,3.6) 3.8 m, walls between 1
+  s1     43s on target, trapped x0: closest 0.6 m at (2.7,5.9) t=39, walls between 0, clearance 1.49 | last (2.8,5.8) 0.6 m, walls between 0
+  s2     85s on target, trapped x1: closest 0.8 m at (2.6,5.3) t=126, walls between 0, clearance 1.49 | last (2.6,5.3) 0.8 m, walls between 0
+  s2      3s on target, trapped x0: closest 8.0 m at (2.8,-2.1) t=141, walls between 2, clearance 1.08 | last (2.8,-2.1) 8.0 m, walls between 2
+  s3     61s on target, trapped x0: closest 0.7 m at (2.3,5.3) t=112, walls between 0, clearance 1.31 | last (2.1,5.0) 0.9 m, walls between 0
+  s3     94s on target, trapped x1: closest 3.4 m at (-0.0,3.3) t=45, walls between 1, clearance 0.62 | last (9.6,4.8) 7.5 m, walls between 1
+  s4     82s on target, trapped x1: closest 3.6 m at (0.1,2.9) t=84, walls between 1, clearance 1.02 | last (-1.4,3.4) 4.4 m, walls between 1
+  s4     78s on target, trapped x0: closest 8.5 m at (3.4,-2.5) t=63, walls between 2, clearance 1.44 | last (3.7,-3.9) 9.9 m, walls between 2
+  s5     82s on target, trapped x1: closest 3.2 m at (0.5,3.2) t=39, walls between 1, clearance 0.71 | last (-0.6,2.3) 4.6 m, walls between 1
+  s6     86s on target, trapped x0: closest 5.0 m at (5.0,1.8) t=43, walls between 0, clearance 0.86 | last (8.8,3.7) 7.0 m, walls between 1
+  s7     48s on target, trapped x0: closest 9.7 m at (-0.1,-3.5) t=157, walls between 2, clearance 1.62 | last (-0.1,-3.5) 9.7 m, walls between 2
+  s7     88s on target, trapped x0: closest 4.6 m at (1.1,1.5) t=25, walls between 2, clearance 0.45 | last (8.2,3.7) 6.4 m, walls between 0
+  s8     82s on target, trapped x0: closest 2.1 m at (2.8,7.9) t=119, walls between 2, clearance 0.30 | last (3.5,7.9) 2.4 m, walls between 1
+  s9     55s on target, trapped x0: closest 5.2 m at (7.3,5.0) t=135, walls between 0, clearance 0.22 | last (7.7,3.9) 5.9 m, walls between 0
+  s9     82s on target, trapped x1: closest 2.7 m at (1.3,3.4) t=114, walls between 2, clearance 0.19 | last (1.4,3.0) 2.9 m, walls between 2
+  s10    34s on target, trapped x0: closest 0.9 m at (2.9,5.3) t=35, walls between 0, clearance 1.71 | last (2.9,5.3) 0.9 m, walls between 0
+  s11    37s on target, trapped x0: closest 7.2 m at (3.0,-1.2) t=91, walls between 2, clearance 0.19 | last (2.2,-2.0) 7.9 m, walls between 2
+  s11    92s on target, trapped x1: closest 0.8 m at (2.8,5.5) t=127, walls between 0, clearance 1.78 | last (2.8,5.5) 0.8 m, walls between 0
+  SUMMARY 18 robot-runs: median closest 3.4 m; reached within 0.6 m in 1; closest point had a wall between in 11; median time on target 82 s
+small target (8.94,6.8): true clearance at target 0.60 m
+  wall slabs within 4 m (centre, extent): (11.5,6.9) 0.2x1.1; (11.5,5.8) 0.2x1.0; (7.7,7.5) 7.9x0.2; (7.6,5.8) 0.2x3.3
+  s0     78s on target, trapped x0: closest 9.6 m at (0.2,2.9) t=70, walls between 2, clearance 1.04 | last (-0.4,3.2) 10.0 m, walls between 3
+  s1     40s on target, trapped x0: closest 5.1 m at (3.9,6.1) t=53, walls between 1, clearance 1.32 | last (2.8,6.2) 6.2 m, walls between 1
+  s1     38s on target, trapped x0: closest 0.6 m at (9.3,6.3) t=76, walls between 0, clearance 1.05 | last (9.3,6.3) 0.6 m, walls between 0
+  s2     78s on target, trapped x0: closest 5.5 m at (3.7,5.3) t=148, walls between 1, clearance 2.14 | last (3.8,3.2) 6.3 m, walls between 1
+  s2     79s on target, trapped x0: closest 10.0 m at (3.2,-1.4) t=55, walls between 3, clearance 0.33 | last (3.0,-2.2) 10.8 m, walls between 2
+  s3     38s on target, trapped x0: closest 0.5 m at (9.3,6.4) t=90, walls between 0, clearance 0.97 | last (9.3,6.4) 0.5 m, walls between 0
+  s4     78s on target, trapped x0: closest 1.0 m at (9.0,7.8) t=160, walls between 1, clearance 0.20 | last (10.7,7.8) 2.0 m, walls between 1
+  s4      8s on target, trapped x0: closest 10.3 m at (3.0,-1.6) t=173, walls between 2, clearance 0.62 | last (2.7,-2.2) 11.0 m, walls between 2
+  s5     78s on target, trapped x0: closest 9.5 m at (0.3,2.9) t=80, walls between 2, clearance 0.98 | last (-0.4,3.1) 10.1 m, walls between 2
+  s5    136s on target, trapped x0: closest 11.4 m at (3.4,-3.2) t=40, walls between 3, clearance 1.71 | last (3.1,-4.0) 12.3 m, walls between 2
+  s6     18s on target, trapped x0: closest 0.9 m at (9.0,5.9) t=62, walls between 0, clearance 1.33 | last (9.0,5.9) 0.9 m, walls between 0
+  s7     70s on target, trapped x0: closest 11.3 m at (3.4,-3.0) t=45, walls between 2, clearance 1.66 | last (0.6,-3.0) 12.8 m, walls between 4
+  s7     34s on target, trapped x0: closest 0.6 m at (9.3,6.4) t=73, walls between 0, clearance 1.02 | last (9.3,6.4) 0.6 m, walls between 0
+  s8     82s on target, trapped x1: closest 1.2 m at (8.8,8.0) t=81, walls between 1, clearance 0.40 | last (12.9,4.8) 4.5 m, walls between 1
+  s8    138s on target, trapped x0: closest 11.4 m at (3.4,-3.1) t=39, walls between 3, clearance 1.70 | last (2.7,-2.9) 11.5 m, walls between 2
+  s9     30s on target, trapped x0: closest 0.5 m at (9.1,6.3) t=75, walls between 0, clearance 1.13 | last (9.1,6.3) 0.5 m, walls between 0
+  s9     30s on target, trapped x0: closest 9.8 m at (0.4,1.9) t=75, walls between 2, clearance 1.12 | last (0.4,1.9) 9.8 m, walls between 2
+  s10    82s on target, trapped x0: closest 4.7 m at (4.3,6.0) t=113, walls between 1, clearance 1.37 | last (4.2,6.1) 4.8 m, walls between 1
+  s11    48s on target, trapped x0: closest 10.0 m at (3.2,-1.3) t=56, walls between 3, clearance 0.30 | last (3.0,-1.2) 10.0 m, walls between 3
+  s11    33s on target, trapped x0: closest 0.6 m at (9.2,6.2) t=89, walls between 0, clearance 1.16 | last (9.2,6.2) 0.6 m, walls between 0
+  SUMMARY 20 robot-runs: median closest 5.5 m; reached within 0.6 m in 5; closest point had a wall between in 14; median time on target 70 s
+medium target (9.11,-26.46): true clearance at target 0.21 m
+  wall slabs within 4 m (centre, extent): (9.4,-25.4) 0.2x3.7; (11.1,-27.2) 3.6x0.2
+  s0     82s on target, trapped x0: closest 10.6 m at (10.5,-16.0) t=104, walls between 2, clearance 0.94 | last (9.7,-14.0) 12.5 m, walls between 1
+  s0     48s on target, trapped x0: closest 5.1 m at (13.2,-23.4) t=180, walls between 1, clearance 3.25 | last (13.2,-23.4) 5.1 m, walls between 1
+  s1     50s on target, trapped x0: closest 9.6 m at (13.8,-18.1) t=176, walls between 1, clearance 2.63 | last (13.9,-17.6) 10.1 m, walls between 1
+  s1     82s on target, trapped x0: closest 11.3 m at (10.1,-15.2) t=110, walls between 2, clearance 0.56 | last (10.3,-14.4) 12.1 m, walls between 2
+  s2     82s on target, trapped x0: closest 10.8 m at (7.6,-15.8) t=71, walls between 1, clearance 0.35 | last (10.5,-15.2) 11.3 m, walls between 2
+  s2     40s on target, trapped x0: closest 1.7 m at (9.8,-24.9) t=143, walls between 1, clearance 0.29 | last (9.7,-24.7) 1.8 m, walls between 1
+  s3     82s on target, trapped x0: closest 10.7 m at (7.6,-15.9) t=89, walls between 1, clearance 0.22 | last (6.6,-15.5) 11.2 m, walls between 1
+  s3     37s on target, trapped x0: closest 2.0 m at (10.7,-25.2) t=168, walls between 1, clearance 1.17 | last (10.7,-25.2) 2.0 m, walls between 1
+  s4     48s on target, trapped x0: closest 1.2 m at (10.3,-26.1) t=161, walls between 1, clearance 0.74 | last (10.5,-26.0) 1.5 m, walls between 1
+  s4     82s on target, trapped x0: closest 10.8 m at (7.4,-15.8) t=74, walls between 1, clearance 0.36 | last (8.2,-12.6) 13.8 m, walls between 1
+  s5     90s on target, trapped x0: closest 1.9 m at (10.8,-25.6) t=124, walls between 1, clearance 1.29 | last (10.8,-25.6) 1.9 m, walls between 1
+  s5     46s on target, trapped x0: closest 9.3 m at (16.0,-20.3) t=133, walls between 1, clearance 0.46 | last (17.6,-19.7) 10.8 m, walls between 2
+  s6     36s on target, trapped x0: closest 1.9 m at (10.8,-25.6) t=155, walls between 1, clearance 1.29 | last (10.8,-25.6) 1.9 m, walls between 1
+  s6     82s on target, trapped x0: closest 10.7 m at (7.7,-15.8) t=89, walls between 1, clearance 0.30 | last (7.1,-15.7) 10.9 m, walls between 1
+  s7     60s on target, trapped x0: closest 6.1 m at (13.9,-22.6) t=180, walls between 1, clearance 2.61 | last (13.9,-22.6) 6.1 m, walls between 1
+  s7     82s on target, trapped x0: closest 10.7 m at (8.1,-15.8) t=66, walls between 1, clearance 0.36 | last (10.5,-14.6) 11.9 m, walls between 2
+  s8     58s on target, trapped x0: closest 9.6 m at (13.7,-18.0) t=134, walls between 1, clearance 2.79 | last (12.9,-16.1) 11.1 m, walls between 1
+  s8     82s on target, trapped x0: closest 9.4 m at (14.2,-18.6) t=113, walls between 1, clearance 2.32 | last (14.1,-18.2) 9.7 m, walls between 1
+  s9     34s on target, trapped x0: closest 1.6 m at (10.2,-25.4) t=139, walls between 1, clearance 0.72 | last (10.9,-25.6) 2.0 m, walls between 1
+  s9     82s on target, trapped x0: closest 11.1 m at (9.5,-15.3) t=97, walls between 2, clearance 0.00 | last (10.0,-13.9) 12.6 m, walls between 1
+  s10    82s on target, trapped x0: closest 10.7 m at (7.4,-15.9) t=82, walls between 1, clearance 0.28 | last (10.1,-14.8) 11.7 m, walls between 2
+  s10    34s on target, trapped x0: closest 1.7 m at (10.3,-25.2) t=139, walls between 1, clearance 0.79 | last (10.8,-25.4) 1.9 m, walls between 1
+  s11    56s on target, trapped x0: closest 9.5 m at (14.0,-18.3) t=172, walls between 1, clearance 2.49 | last (13.8,-18.1) 9.5 m, walls between 1
+  s11    82s on target, trapped x0: closest 10.1 m at (8.1,-16.4) t=103, walls between 0, clearance 0.04 | last (7.8,-15.5) 11.0 m, walls between 1
+  SUMMARY 24 robot-runs: median closest 9.6 m; reached within 0.6 m in 0; closest point had a wall between in 23; median time on target 82 s
+medium target (16.76,-15.87): true clearance at target 0.06 m
+  wall slabs within 4 m (centre, extent): (16.6,-13.6) 0.2x5.0; (16.6,-16.7) 0.2x1.1; (16.6,-15.8) 0.2x0.7; (18.2,-16.0) 3.0x0.2
+  s0     32s on target, trapped x0: closest 1.7 m at (15.3,-15.1) t=143, walls between 2, clearance 1.21 | last (17.5,-13.0) 3.0 m, walls between 0
+  s0     88s on target, trapped x0: closest 4.9 m at (15.1,-20.5) t=95, walls between 4, clearance 1.41 | last (14.2,-21.0) 5.7 m, walls between 4
+  s1     85s on target, trapped x0: closest 3.9 m at (15.5,-19.5) t=106, walls between 4, clearance 0.94 | last (15.6,-19.9) 4.2 m, walls between 2
+  s1     32s on target, trapped x0: closest 2.5 m at (14.7,-14.4) t=127, walls between 2, clearance 1.78 | last (17.7,-13.1) 2.9 m, walls between 0
+  s2     28s on target, trapped x0: closest 2.1 m at (15.5,-14.1) t=150, walls between 2, clearance 0.95 | last (15.4,-13.9) 2.4 m, walls between 2
+  s2     82s on target, trapped x0: closest 4.7 m at (15.0,-20.2) t=111, walls between 4, clearance 1.51 | last (14.9,-20.4) 4.9 m, walls between 4
+  s3     34s on target, trapped x0: closest 1.6 m at (15.1,-15.9) t=158, walls between 2, clearance 1.33 | last (15.1,-15.2) 1.7 m, walls between 2
+  s3     88s on target, trapped x1: closest 4.9 m at (15.0,-20.5) t=94, walls between 4, clearance 1.47 | last (15.8,-21.4) 5.6 m, walls between 3
+  s4     82s on target, trapped x0: closest 4.0 m at (13.5,-18.1) t=70, walls between 3, clearance 2.99 | last (15.4,-23.8) 8.0 m, walls between 3
+  s4     22s on target, trapped x0: closest 4.3 m at (13.5,-18.7) t=157, walls between 3, clearance 2.97 | last (14.8,-23.3) 7.7 m, walls between 2
+  s5     54s on target, trapped x0: closest 1.7 m at (15.1,-16.0) t=172, walls between 2, clearance 1.36 | last (15.2,-13.2) 3.0 m, walls between 2
+  s5     88s on target, trapped x1: closest 4.7 m at (15.3,-20.3) t=90, walls between 3, clearance 1.13 | last (15.3,-22.0) 6.3 m, walls between 2
+  s6     82s on target, trapped x0: closest 5.1 m at (15.0,-20.6) t=102, walls between 4, clearance 1.45 | last (14.8,-21.2) 5.7 m, walls between 4
+  s6     48s on target, trapped x0: closest 9.7 m at (7.0,-15.7) t=132, walls between 3, clearance 0.42 | last (5.2,-14.1) 11.7 m, walls between 3
+  s7     75s on target, trapped x0: closest 0.6 m at (16.1,-15.8) t=93, walls between 2, clearance 0.32 | last (15.9,-16.2) 0.9 m, walls between 2
+  s7     23s on target, trapped x0: closest 5.9 m at (12.9,-20.4) t=161, walls between 4, clearance 3.40 | last (15.8,-24.3) 8.5 m, walls between 3
+  s8     77s on target, trapped x0: closest 1.6 m at (15.9,-17.2) t=93, walls between 4, clearance 0.57 | last (16.1,-18.0) 2.2 m, walls between 3
+  s8     14s on target, trapped x0: closest 0.5 m at (16.3,-16.1) t=124, walls between 2, clearance 0.17 | last (16.3,-16.1) 0.5 m, walls between 2
+  s9     88s on target, trapped x0: closest 4.8 m at (15.0,-20.4) t=96, walls between 4, clearance 1.46 | last (14.7,-21.1) 5.6 m, walls between 4
+  s9     38s on target, trapped x0: closest 1.4 m at (15.4,-15.8) t=159, walls between 2, clearance 1.09 | last (14.8,-14.8) 2.3 m, walls between 2
+  s10    48s on target, trapped x0: closest 5.4 m at (11.3,-16.2) t=176, walls between 2, clearance 1.82 | last (11.3,-16.2) 5.4 m, walls between 2
+  s10    86s on target, trapped x0: closest 5.0 m at (13.3,-19.4) t=77, walls between 4, clearance 3.21 | last (15.8,-21.8) 6.0 m, walls between 3
+  s11    88s on target, trapped x0: closest 0.6 m at (16.2,-15.7) t=111, walls between 2, clearance 0.26 | last (16.2,-15.7) 0.6 m, walls between 2
+  SUMMARY 23 robot-runs: median closest 4.0 m; reached within 0.6 m in 2; closest point had a wall between in 23; median time on target 75 s
+large target (15.74,-6.98): true clearance at target 0.92 m
+  wall slabs within 4 m (centre, extent): (15.4,-4.5) 10.0x0.2
+  s0     19s on target, trapped x0: closest 14.8 m at (3.8,1.9) t=161, walls between 2, clearance 1.05 | last (3.3,2.7) 15.8 m, walls between 2
+  s0     78s on target, trapped x1: closest 4.2 m at (15.7,-2.8) t=120, walls between 1, clearance 0.41 | last (14.7,-1.7) 5.4 m, walls between 1
+  s1     52s on target, trapped x0: closest 18.6 m at (2.5,6.1) t=127, walls between 2, clearance 1.93 | last (2.1,8.5) 20.6 m, walls between 3
+  s1     70s on target, trapped x1: closest 1.8 m at (14.1,-6.2) t=180, walls between 0, clearance 1.58 | last (14.1,-6.2) 1.8 m, walls between 0
+  s2    102s on target, trapped x2: closest 2.9 m at (15.4,-4.0) t=108, walls between 1, clearance 0.37 | last (14.1,-2.5) 4.8 m, walls between 1
+  s3     94s on target, trapped x2: closest 4.1 m at (15.7,-2.9) t=90, walls between 1, clearance 0.44 | last (15.0,-2.2) 4.9 m, walls between 1
+  s4     78s on target, trapped x0: closest 2.4 m at (13.6,-6.0) t=153, walls between 0, clearance 1.38 | last (13.6,-6.0) 2.4 m, walls between 0
+  s5     82s on target, trapped x2: closest 4.6 m at (14.1,-2.7) t=124, walls between 1, clearance 1.73 | last (14.9,-1.6) 5.4 m, walls between 1
+  s6     92s on target, trapped x1: closest 3.3 m at (15.3,-3.7) t=138, walls between 1, clearance 0.71 | last (13.9,-2.0) 5.3 m, walls between 1
+  s7     34s on target, trapped x0: closest 0.5 m at (15.5,-6.5) t=102, walls between 0, clearance 1.38 | last (15.5,-6.5) 0.5 m, walls between 0
+  s8     66s on target, trapped x0: closest 4.3 m at (15.6,-2.6) t=112, walls between 1, clearance 0.50 | last (10.1,-5.3) 5.9 m, walls between 0
+  s8     14s on target, trapped x0: closest 12.4 m at (4.5,-1.7) t=166, walls between 1, clearance 0.38 | last (4.7,-0.9) 12.7 m, walls between 2
+  s9     51s on target, trapped x0: closest 4.3 m at (14.4,-2.9) t=123, walls between 1, clearance 1.53 | last (10.0,-5.9) 5.9 m, walls between 0
+  s10    83s on target, trapped x0: closest 4.3 m at (14.2,-2.9) t=143, walls between 1, clearance 1.49 | last (15.0,-2.1) 5.0 m, walls between 1
+  s11    99s on target, trapped x2: closest 2.8 m at (15.1,-4.2) t=137, walls between 1, clearance 0.21 | last (15.3,-3.7) 3.3 m, walls between 1
+  SUMMARY 15 robot-runs: median closest 4.2 m; reached within 0.6 m in 1; closest point had a wall between in 12; median time on target 78 s
+large target (8.82,2.42): true clearance at target 3.73 m
+  wall slabs within 4 m (centre, extent): (5.0,3.2) 0.2x10.0
+  s0     90s on target, trapped x2: closest 4.8 m at (4.2,3.7) t=77, walls between 1, clearance 0.73 | last (4.0,1.8) 4.9 m, walls between 1
+  s0     26s on target, trapped x0: closest 2.7 m at (11.5,1.8) t=180, walls between 0, clearance 4.60 | last (11.5,1.8) 2.7 m, walls between 0
+  s1     87s on target, trapped x0: closest 4.6 m at (4.2,2.4) t=33, walls between 1, clearance 0.68 | last (2.6,5.8) 7.1 m, walls between 1
+  s2     50s on target, trapped x0: closest 6.6 m at (3.1,5.7) t=73, walls between 1, clearance 1.82 | last (2.2,10.5) 10.4 m, walls between 2
+  s2     16s on target, trapped x0: closest 6.6 m at (14.2,-1.5) t=178, walls between 0, clearance 1.93 | last (14.4,-1.3) 6.7 m, walls between 0
+  s3     10s on target, trapped x0: closest 6.7 m at (14.2,-1.7) t=179, walls between 0, clearance 1.93 | last (14.2,-1.7) 6.7 m, walls between 0
+  s4    113s on target, trapped x0: closest 4.7 m at (4.1,2.7) t=39, walls between 1, clearance 0.80 | last (2.7,7.8) 8.1 m, walls between 1
+  s5    151s on target, trapped x1: closest 4.5 m at (4.3,2.8) t=61, walls between 1, clearance 0.59 | last (0.4,3.1) 8.4 m, walls between 2
+  s6     23s on target, trapped x0: closest 0.5 m at (8.9,1.9) t=179, walls between 0, clearance 3.86 | last (8.9,1.9) 0.5 m, walls between 0
+  s6     80s on target, trapped x1: closest 4.7 m at (4.1,2.7) t=27, walls between 1, clearance 0.80 | last (4.3,-0.8) 5.5 m, walls between 1
+  s7     42s on target, trapped x0: closest 0.5 m at (8.9,1.9) t=148, walls between 0, clearance 3.80 | last (8.9,1.9) 0.5 m, walls between 0
+  s8     80s on target, trapped x1: closest 4.5 m at (4.4,3.2) t=51, walls between 1, clearance 0.51 | last (4.6,-1.9) 6.0 m, walls between 1
+  s9    158s on target, trapped x0: closest 4.8 m at (4.1,3.2) t=28, walls between 1, clearance 0.78 | last (-0.7,4.1) 9.7 m, walls between 2
+  s10    24s on target, trapped x0: closest 2.9 m at (11.2,0.7) t=180, walls between 0, clearance 4.88 | last (11.2,0.7) 2.9 m, walls between 0
+  s10    84s on target, trapped x1: closest 4.7 m at (4.5,0.6) t=58, walls between 1, clearance 0.43 | last (6.8,-3.8) 6.6 m, walls between 0
+  s11    12s on target, trapped x0: closest 7.8 m at (15.2,-2.1) t=180, walls between 0, clearance 0.90 | last (15.2,-2.1) 7.8 m, walls between 0
+  s11   112s on target, trapped x0: closest 4.5 m at (4.4,2.6) t=33, walls between 1, clearance 0.52 | last (2.7,6.8) 7.5 m, walls between 1
+  SUMMARY 17 robot-runs: median closest 4.7 m; reached within 0.6 m in 2; closest point had a wall between in 10; median time on target 80 s

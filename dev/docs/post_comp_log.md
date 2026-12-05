@@ -2015,3 +2015,37 @@ categories A and B of the loss accounting (45 of 76 misses) and Joe's 'foundatio
 Mini left idle: no further approach/report variants are worth a day of runs. Next is a diagnosis of WHY
 those six targets are not reached (trajectories against the true walls, offline), then a navigation design
 for Joe's approval (likely more than 300 lines or a planner change, so it is his call under the brief).
+
+
+## 05/12/2026 11:45 AEST: why the six targets are abandoned; nw1/nw2 queued
+
+Usage: 26 % of the week.
+
+navwhy.py (offline; true walls used for scoring only), rp1, 180 s, seeds 0-11. For every robot-run that
+spent time on the target without arriving: its closest point, and whether a true wall lies between that
+point and the target.
+
+| Target | Robot-runs | Median closest | Got within 0.6 m | Wall between at closest point | Where they sit |
+|---|---|---|---|---|---|
+| small (2.13,5.91) | 18 | 3.4 m | 1 | 11 | pocket at about (0.5,3.2), under the wall along y = 4.0 |
+| small (8.94,6.80) | 20 | 5.5 m | 5 | 14 | same pocket, or still in the south of the building |
+| medium (9.11,-26.46) | 24 | 9.6 m | 0 | 23 | (7.5,-15.8) against a wall, or (10.5,-25.4) east of the wall along x = 9.4 |
+| medium (16.76,-15.87) | 23 | 4.0 m | 2 | 23 | (15.2,-15.5) west of the wall along x = 16.6 |
+| large (15.74,-6.98) | 15 | 4.2 m | 1 | 12 | (15.5,-2.8) north of the 10 m wall along y = -4.5 |
+| large (8.82,2.42) | 17 | 4.7 m | 2 | 10 | (4.2,2.7) west of the 10 m wall along x = 5.0 |
+
+93 of 117 robot-runs end with a wall between the robot and the target, typically 0.4-0.8 m off that wall
+for the whole 80 s (two 40 s timeouts). The runs that do get in went round the END of the wall.
+Two further facts: (a) both medium estimates are 0.06-0.21 m from a true wall, so the goal cell is in or
+against a wall; (b) on small (2.13,5.91) four runs stop 0.7-0.9 m from the target and never satisfy the
+0.6 m arrival radius.
+
+Cause: the planner is soft-cost only (HARD_WALL_FIRST False since exp01 on 25/11). A wall cell costs 30,
+so crossing a 0.2 m wall is worth about a 7 m detour; for a 10 m wall A* plans straight through a wall it
+has already mapped, and the robot pushes at it.
+
+nw1 (make_nw1.py): HARD_WALL_FIRST True on rp1. One line; the soft search stays as the fallback.
+nw2: nw1 + make_to1.py (waypoint budget grows with distance, 15 s + d / 0.30 m/s, floor 40 s), because a
+detour round a 10 m wall takes longer than a straight run.
+jobs47: nw1, nw2 at 180 s, seeds 0-11, medium first; jobs48: x6nw1 at 600 s, seeds 0-11. Started 11:32,
+done about 20:00. This is a flag change inside the existing planner, not a planner replacement.
