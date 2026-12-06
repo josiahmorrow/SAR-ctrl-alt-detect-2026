@@ -2049,3 +2049,28 @@ nw2: nw1 + make_to1.py (waypoint budget grows with distance, 15 s + d / 0.30 m/s
 detour round a 10 m wall takes longer than a straight run.
 jobs47: nw1, nw2 at 180 s, seeds 0-11, medium first; jobs48: x6nw1 at 600 s, seeds 0-11. Started 11:32,
 done about 20:00. This is a flag change inside the existing planner, not a planner replacement.
+
+
+## 06/12/2026 11:50 AEST: nw1/nw2 not kept; gs1 queued
+
+Usage: 10 % of the week. NOTE the Usage page now shows the plan as Pro (was Max on 05/12), so the weekly
+allowance is smaller; percentages are not comparable with earlier days.
+
+| Run (12 seeds, large repaired) | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| rp1, 180 s | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 |
+| nw1 (hard walls first), 180 s | 2.08 | 1.83 | 2.08 | 0.33, 0.67, 0.25 |
+| nw2 (nw1 + distance budget), 180 s | 1.75 | 1.50 | 1.91 (n=11) | 0.17, 0.67, 0.64 |
+| x6rp1, 600 s | 2.33 | 2.55 (n=11) | 3.60 (n=10) | 0.75, 0.82, 1.20 |
+| x6nw1, 600 s | 2.36 (n=11) | 2.33 | 3.73 (n=11) | 1.09, 1.42, 1.64 |
+
+Verdict: not kept. Treating mapped walls as impassable does not get the robots into the six rooms:
+abandon counts (navfail.py, nw1 vs rp1, 180 s) small (8.9,6.8) 9 vs 7, (2.1,5.9) 8 vs 10; medium
+(16.8,-15.9) 12 vs 9, (9.1,-26.5) 10 vs 12; large (8.8,2.4) 7 vs 7, (15.7,-7.0) 7 vs 8. nw2's longer
+budget costs time elsewhere and is worse. So routing through known walls is not the main mechanism; the
+robot either has no route in its map (doorway never observed with a lidar-first empty prior) or the goal
+itself is unreachable. (navwhy for nw1 did not run: a path bug in the wrapper, to fix.)
+
+gs1 (make_gs1.py, on rp1): the planning goal is moved to the nearest cell clear of walls by NAV_INFLATE_M
+(within 1.5 m), aimed at the two medium estimates that sit 0.06 / 0.21 m from a wall. jobs49: 180 s seeds
+0-11; jobs50: 600 s seeds 0-11. Started 11:45, done about 19:30.
