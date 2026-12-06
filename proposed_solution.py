@@ -1,5 +1,5 @@
 """
-UniSC ground-robot controller — IEEE SMCS SAR Competition, Phase 1.
+UniSC ground-robot controller â€” IEEE SMCS SAR Competition, Phase 1.
 
 BOTH robots run this one file; identity comes from robot.getName() ->
 "robot1" / "robot2", and the two coordinate over radio channel 73.
@@ -15,7 +15,7 @@ Mission outline
        sim_logs/nav_grid.npy                   origin-anchored occupancy grid
 
 2. PLANNING. The victim estimates are split between the robots by brute-force
-   partition minimising total A* route cost — computed identically on both
+   partition minimising total A* route cost â€” computed identically on both
    robots from fixed start positions, so they agree without negotiating.
 
 3. NAVIGATION is LIDAR-FIRST. The routing grid starts EMPTY: the flyover wall
@@ -26,9 +26,9 @@ Mission outline
    lidar plane, and an accelerometer tilt guard backs the robot off things it
    is climbing.
 
-4. CONFIRMATION. A victim is reported only after a gated camera chain — denim
+4. CONFIRMATION. A victim is reported only after a gated camera chain â€” denim
    blob fraction, colour ratio, median depth, height above floor and physical
-   blob area — holds for REPORT_STREAK_N consecutive frames AND the robot has
+   blob area â€” holds for REPORT_STREAK_N consecutive frames AND the robot has
    physically closed to within ~0.75 m. Scoring requires the robot's TRUE
    position to be within 1.0 m of the victim marker, so reporting early is
    worthless. Reports go out on channel 43 as the JSON contract the supervisor
@@ -45,22 +45,22 @@ Mission outline
 
 Tuning constants below carry the measurement that set them. Several features
 are behind flags defaulting to OFF because controlled A/B runs showed they
-cost marks — the reasoning is recorded so they are not re-introduced blindly.
+cost marks â€” the reasoning is recorded so they are not re-introduced blindly.
 """
 
 # Ensure the venv's site-packages are on sys.path regardless of which Python
 # binary Webots was configured to use.
 #
 # Venv structure differs by platform:
-#   Windows  → .venv/Lib/site-packages          (capital L, no version subdir)
-#   macOS/Linux → .venv/lib/pythonX.Y/site-packages
+#   Windows  â†’ .venv/Lib/site-packages          (capital L, no version subdir)
+#   macOS/Linux â†’ .venv/lib/pythonX.Y/site-packages
 #
 # The venv may sit in several places and we control none of them:
-#   * beside THIS file — the judges "install your virtual python environment"
+#   * beside THIS file â€” the judges "install your virtual python environment"
 #     into controllers/proposed_solution/, which is where our repository's
 #     contents are cloned, so .venv/ lands next to this script;
-#   * two levels up — our own development tree keeps one at the repo root;
-#   * nowhere at all — dependencies already on Webots' Python.
+#   * two levels up â€” our own development tree keeps one at the repo root;
+#   * nowhere at all â€” dependencies already on Webots' Python.
 # Searching every candidate (and doing nothing when the imports already work)
 # is what makes the controller portable. Getting this wrong is silent and
 # fatal: a fresh-clone rehearsal on 30/07 crashed both controllers with
@@ -112,7 +112,7 @@ import numpy as np
 
 from controller import Robot
 
-# ── Pre-mission: flyover video analysis ──────────────────────────────────────
+# â”€â”€ Pre-mission: flyover video analysis â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # How long non-robot1 controllers wait for robot1's flyover analysis before
 # giving up and analysing themselves. Analysis measures ~2 min per world;
@@ -126,12 +126,12 @@ def run_preflight(world_path=None, robot_name=""):
 
     world_path: the currently-open .wbt path from Robot.getWorldPath(), so
     find_recording() can match it directly instead of guessing from world
-    file timestamps — which broke whenever another Webots window (a
+    file timestamps â€” which broke whenever another Webots window (a
     different world) touched its own file's access time more recently, or
     whenever a world file's *edit* time (not open time) happened to be newest.
 
     robot_name: both controller processes hit this function at startup.
-    Without coordination they analyse the SAME video concurrently — doubling
+    Without coordination they analyse the SAME video concurrently â€” doubling
     wall-clock and racing each other's writes to the shared sim_logs outputs.
     Only robot1 analyses; every other robot polls for robot1's finished
     outputs (Webots does not advance sim time until all controllers step, so
@@ -141,12 +141,12 @@ def run_preflight(world_path=None, robot_name=""):
     try:
         import prepare_mission as pm
     except Exception as e:
-        print(f"[preflight] WARNING – could not import prepare_mission: {e}")
+        print(f"[preflight] WARNING â€“ could not import prepare_mission: {e}")
         return
 
     mp4, imu = pm.find_recording(world_path)
     if mp4 is None:
-        print("[preflight] No flyover recordings found – skipping video analysis")
+        print("[preflight] No flyover recordings found â€“ skipping video analysis")
         return
     if pm.outputs_are_fresh(mp4):
         print(f"[preflight] Outputs up-to-date for {os.path.basename(mp4)}")
@@ -154,17 +154,17 @@ def run_preflight(world_path=None, robot_name=""):
 
     if robot_name and robot_name != "robot1":
         print(f"[preflight] {robot_name} waiting for robot1's analysis of "
-              f"{os.path.basename(mp4)}…")
+              f"{os.path.basename(mp4)}â€¦")
         deadline = time.monotonic() + PREFLIGHT_WAIT_S
         while time.monotonic() < deadline:
             time.sleep(2.0)
             if pm.outputs_are_fresh(mp4):
-                print(f"[preflight] {robot_name}: outputs ready — proceeding")
+                print(f"[preflight] {robot_name}: outputs ready â€” proceeding")
                 return
         print(f"[preflight] {robot_name}: timed out after {PREFLIGHT_WAIT_S}s "
-              f"— analysing independently")
+              f"â€” analysing independently")
 
-    print(f"[preflight] Analysing {os.path.basename(mp4)}…")
+    print(f"[preflight] Analysing {os.path.basename(mp4)}â€¦")
     _analyse_both(pm, mp4, imu)
 
 
@@ -173,8 +173,8 @@ def _analyse_both(pm, mp4, imu):
 
     Two graded deliverables come from `flyover_extraction` (Zeke's pipeline):
     the victim CSV and the wall map. Its victim positions land 0.30-0.61 m from
-    the scored markers against our 1.45-5.06 m — see that file's header for the
-    measurements — and since the scoring radius is 1.0 m, a waypoint that
+    the scored markers against our 1.45-5.06 m â€” see that file's header for the
+    measurements â€” and since the scoring radius is 1.0 m, a waypoint that
     accurate turns "arrive" into "score".
 
     Our own `prepare_mission` still runs, but only for `nav_grid.npy`: the
@@ -199,17 +199,17 @@ def _analyse_both(pm, mp4, imu):
         print("[preflight] our extraction kept for nav_grid.npy only "
               "(CSV/map in sim_logs/uni_extract/)")
     except Exception as e:
-        print(f"[preflight] WARNING – our analysis failed ({e}); "
+        print(f"[preflight] WARNING â€“ our analysis failed ({e}); "
               f"no nav grid, so sweep containment falls back to lidar only")
 
     try:
         import flyover_extraction as fx
     except Exception as e:
         # Without his pipeline there would be NO graded deliverable, since ours
-        # was just diverted — so copy ours back into place rather than ship
+        # was just diverted â€” so copy ours back into place rather than ship
         # nothing at all.
-        print(f"[preflight] WARNING – could not import flyover_extraction ({e})"
-              f" — falling back to our own estimates")
+        print(f"[preflight] WARNING â€“ could not import flyover_extraction ({e})"
+              f" â€” falling back to our own estimates")
         _promote_side_outputs(pm, side)
         return
 
@@ -223,17 +223,34 @@ def _analyse_both(pm, mp4, imu):
     try:
         v, m = fx.analyse(mp4, imu)
         fx.save(v, m)
+        # dr1: replace the victim estimates with the dead-reckoned ones. The
+        # vendored estimates stay in place if this fails for any reason.
+        try:
+            import flyover_dr
+            _imu = imu or (os.path.splitext(mp4)[0] + ".csv")
+            _dv = flyover_dr.locate_victims(mp4, _imu, fx)
+            if _dv:
+                with open(fx.CSV_OUT, "w") as _f:
+                    for _x, _y, _n in _dv:
+                        _f.write(f"{_x:.6f},{_y:.6f}\n")
+                print(f"[preflight] victim estimates from flyover_dr: {len(_dv)}")
+            else:
+                print("[preflight] flyover_dr found nothing - keeping the "
+                      "vendored estimates")
+        except Exception as e:
+            print(f"[preflight] WARNING - flyover_dr failed ({e}) - keeping "
+                  f"the vendored estimates")
         print("[preflight] graded deliverables written by flyover_extraction "
               "(Zeke's pipeline)")
     except Exception as e:
-        print(f"[preflight] WARNING – flyover_extraction failed ({e}) — "
+        print(f"[preflight] WARNING â€“ flyover_extraction failed ({e}) â€” "
               f"falling back to our own estimates")
         _promote_side_outputs(pm, side)
         return
 
     # Stamp the cache key for the REAL deliverables. outputs_are_fresh() reads
     # this; without it every run would re-analyse from scratch (~4 min of wall
-    # clock, though no sim time — Webots waits for our first step()).
+    # clock, though no sim time â€” Webots waits for our first step()).
     try:
         with open(os.path.join(pm.SIM_LOGS, ".last_recording"), "w") as f:
             f.write(f"{os.path.abspath(mp4)}\n{pm._code_stamp()}\n")
@@ -255,11 +272,11 @@ def _promote_side_outputs(pm, side):
 
 
 def load_victim_waypoints():
-    """Load pre-computed victim positions from CSV.  Returns [(x, y), …].
+    """Load pre-computed victim positions from CSV.  Returns [(x, y), â€¦].
 
     Deliberately built from SIM_LOGS rather than pm.CSV_OUT: the preflight
     redirects pm.CSV_OUT into sim_logs/uni_extract/ (our estimates are kept only
-    for nav_grid.npy), and it does so in the analysing process ONLY — so reading
+    for nav_grid.npy), and it does so in the analysing process ONLY â€” so reading
     pm.CSV_OUT would give robot1 our estimates and robot2 the graded ones. The
     graded CSV is always the one in sim_logs/.
     """
@@ -281,14 +298,14 @@ def load_victim_waypoints():
     return waypoints
 
 
-# Robot() itself only opens the IPC connection to Webots (wb_robot_init) — it
+# Robot() itself only opens the IPC connection to Webots (wb_robot_init) â€” it
 # doesn't start the simulation clock, so doing preflight analysis before the
 # first step() call is still "outside the sim loop" in the sense that matters
 # (no wasted simulation time), while giving us getWorldPath() up front.
 _robot = Robot()
 run_preflight(_robot.getWorldPath(), _robot.getName())
 
-# ── Webots controller ─────────────────────────────────────────────────────────
+# â”€â”€ Webots controller â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 # Mission length, seconds. The competition fixes it at 180; every behaviour
 # keyed to the mission clock derives from this one constant. SAR_MISSION_S
@@ -296,90 +313,90 @@ run_preflight(_robot.getWorldPath(), _robot.getName())
 # --mission-s) and is never set in a judged run.
 MISSION_S = float(os.environ.get("SAR_MISSION_S", "180"))
 
-WHEEL_RADIUS = 0.043   # metres (Rosbot proto WHEEL_CYLINDER radius 0.043 — was
+WHEEL_RADIUS = 0.043   # metres (Rosbot proto WHEEL_CYLINDER radius 0.043 â€” was
                        # 0.05, a 16% odometry scale error)
 AXLE_LENGTH  = 0.19    # metres
 MAX_SPEED    = 14.0    # rad/s commanded cruise (proto maxVelocity is 26; the old
-                       # 5.0 capped the robot at 0.25 m/s — too slow to reach
+                       # 5.0 capped the robot at 0.25 m/s â€” too slow to reach
                        # multiple victims inside the 3-minute mission)
 
 # Competition-defined starting positions (origin-marker frame)
 START_POS = {"robot1": (-0.375, 0.375), "robot2": (-0.375, 0.0)}
 
-# ── Victim-reporting policy: GATE then report HIGH ──────────────────────────
+# â”€â”€ Victim-reporting policy: GATE then report HIGH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # The supervisor scores a victim_found report TRUE only when the robot's real
 # position is within 1.0 m of the victim marker (see sar_marking_supervisor
 # _check_victim_proximity, radius 1.0). Detecting a victim at range is NOT
-# enough — we must physically close to <1 m before reporting, or the report
+# enough â€” we must physically close to <1 m before reporting, or the report
 # scores nothing and logs a false positive (which hurts the confidence score,
 # the example team's F). So: detect at range, HOME IN, then report once HIGH.
 HIGH_CONFIDENCE = 0.9    # fixed value sent once a victim is genuinely confirmed
 
-# ── Victim approach (homing) ─────────────────────────────────────────────────
+# â”€â”€ Victim approach (homing) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 APPROACH_ENTER_CONF = 0.30          # camera confidence to begin homing
 APPROACH_ENTER_M    = 4.0           # only start homing if victim within this range
 APPROACH_STOP_M     = 0.75          # depth at which we report. MEASURED 21:51:
                                     # camera depth to a lying victim's denim
                                     # bottoms out at ~0.62-0.66 m (chassis +
-                                    # body geometry) — the 0.60 experiment left
+                                    # body geometry) â€” the 0.60 experiment left
                                     # both robots parked AT victims, conf 0.95,
                                     # vetoing every report. The streak-phase
                                     # creep below squeezes out the rest.
 APPROACH_SPEED      = MAX_SPEED * 0.45
 HOME_TURN_GAIN      = 2.5           # steering gain toward the victim blob
 APPROACH_TIMEOUT_S  = 12.0          # give up homing and resume the route after this
-APPROACH_LOST_S     = 1.5           # victim out of view this long → abort homing
+APPROACH_LOST_S     = 1.5           # victim out of view this long â†’ abort homing
                              # body seen end-on has its scored centroid ~0.85 m
                              # beyond the visible surface, which reads as a
                              # FALSE report (large_world 30/07, -0.06 overall)
 REPORT_STREAK_N     = 8             # consecutive gate-passing frames before reporting
-                                    # (4 = 0.13 s — a marginal decoy passed that long
+                                    # (4 = 0.13 s â€” a marginal decoy passed that long
                                     # on large 29/07 and cost a 0.9-conf false report)
 
-# ── Vision gate hardening (window / sky / speckle countermeasures) ───────────
+# â”€â”€ Vision gate hardening (window / sky / speckle countermeasures) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # The denim mask on its own is NOT a victim detector. Sky seen through a
 # window, blue-tinted glass and scattered blue speckle all satisfy it, and the
-# mission logs show exactly one such report firing at t≈6-15 s in every run,
+# mission logs show exactly one such report firing at tâ‰ˆ6-15 s in every run,
 # ~2.8 m from the nearest real victim. Three countermeasures, all geometric
 # rather than world-specific (the judged worlds are unseen):
-#   1. LARGEST CONNECTED denim component, not the raw pixel count — a body is
+#   1. LARGEST CONNECTED denim component, not the raw pixel count â€” a body is
 #      contiguous, speckle scattered across the frame is not.
 #   2. MEDIAN depth over that component, not np.min over the whole mask. One
 #      stray blue pixel on a near surface used to collapse min_depth below the
 #      0.80 m report gate while the actual denim was metres away.
 #   3. Reconstructed HEIGHT ABOVE FLOOR must be consistent with a person
-#      standing on it. Victim denim spans roughly 0.2–1.1 m and reaches down
-#      toward the floor; window glass sits at ~0.9–2.0 m and never does.
+#      standing on it. Victim denim spans roughly 0.2â€“1.1 m and reaches down
+#      toward the floor; window glass sits at ~0.9â€“2.0 m and never does.
 DENIM_MIN_COMPONENT_FRAC = 0.0025  # largest denim blob, as a fraction of frame
 CAM_HEIGHT_M             = 0.19    # Astra optical centre above the floor (proto)
-VICTIM_DENIM_MAX_H_M     = 1.40    # median denim height above this → not a person
+VICTIM_DENIM_MAX_H_M     = 1.40    # median denim height above this â†’ not a person
 VICTIM_DENIM_LOW_H_M     = 0.90    # some denim must sit below this (legs on floor)
-#   4. PHYSICAL AREA of the denim blob (pixels × depth² / focal²) must be
-#      person-sized. The 17:32 run's decoy at mat (0.79, 3.24) — an ~8×8 cm
-#      blue object at floor level — passed every height/blob-fraction test
-#      because those scale with distance; its physical area (~0.007 m²) cannot
-#      reach a pair of trousers (>0.05 m² even partly occluded). World-agnostic.
+#   4. PHYSICAL AREA of the denim blob (pixels Ã— depthÂ² / focalÂ²) must be
+#      person-sized. The 17:32 run's decoy at mat (0.79, 3.24) â€” an ~8Ã—8 cm
+#      blue object at floor level â€” passed every height/blob-fraction test
+#      because those scale with distance; its physical area (~0.007 mÂ²) cannot
+#      reach a pair of trousers (>0.05 mÂ² even partly occluded). World-agnostic.
 VICTIM_DENIM_MIN_AREA_M2 = 0.032   # smallest credible visible denim area.
                                    # Measured: decoy 0.028-0.0295 m2 (18:27 and
                                    # 21:51 runs); UNOCCLUDED victims at report
                                    # range >=0.067; the bed-occluded victim3
-                                   # reads 0.037-0.038 (22:03 run — the 0.040
+                                   # reads 0.037-0.038 (22:03 run â€” the 0.040
                                    # gate rejected a real victim all mission).
                                    # 0.032 splits the measured gap; the 4-frame
                                    # streak guards the thin margin.
 
-# ── Marker-offset countermeasure (PLAN §3.5) ────────────────────────────────
-# Victim markers sit up to ±1.3 m from the visible body. 22:03 run: parked
+# â”€â”€ Marker-offset countermeasure (PLAN Â§3.5) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Victim markers sit up to Â±1.3 m from the visible body. 22:03 run: parked
 # 0.78 m from the denim, reported, scored FALSE at 1.37 m from the marker.
 # The CSV estimates are better marker proxies (~0.8-1.0 m). So after locking
 # the denim, drive toward the nearest unreported CSV estimate and report from
 # there instead of from the body.
-REPOSITION_MAX_M    = 2.2   # estimate must be this close to trigger reposition
-REPOSITION_MIN_M    = 0.9   # already this close to the estimate → just report
+REPOSITION_MAX_M    = 0.0   # estimate must be this close to trigger reposition
+REPOSITION_MIN_M    = 0.9   # already this close to the estimate â†’ just report
 REPOSITION_STOP_M   = 0.45  # report once within this distance of the estimate
 REPOSITION_TIMEOUT_S = 6.0  # give up and report from wherever we got to
 
-# ── Vision telemetry ────────────────────────────────────────────────────────
+# â”€â”€ Vision telemetry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Diagnostic only: prints why the detection gate did or did not open. Costs one
 # extra CV pass every DEBUG_VISION_EVERY_S. SET False BEFORE SUBMISSION.
 DEBUG_VISION         = os.environ.get("SAR_DEBUG_VISION") == "1"
@@ -391,41 +408,41 @@ DEBUG_VISION_EVERY_S = 0.5
 # Dev only: when set, candidate frames are saved here (decoy inspection).
 SNAP_DIR             = os.environ.get("SAR_SNAP_DIR") or None
 
-# ── Route planning: world-agnostic ──────────────────────────────────────────
-# No world-specific coordinates here — small/medium/large/basic_example_sar
+# â”€â”€ Route planning: world-agnostic â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# No world-specific coordinates here â€” small/medium/large/basic_example_sar
 # all have different room layouts, so anything hardcoded to one world's
 # doorways/victim positions silently fails on the others.
 SWEEP_HALF_EXTENT_M = 30.0   # matches prepare_mission.py's GRID_HALF_M (60 m world
-                              # grid) — medium_world's walls alone reach ~(+20,-27)
+                              # grid) â€” medium_world's walls alone reach ~(+20,-27)
 SWEEP_STEP_M        = 3.0    # spacing between sweep rows/columns
 WAYPOINT_TIMEOUT_S  = 40.0   # hard cap on any single waypoint
 WAYPOINT_STALL_S    = 20.0   # abandon once the distance stops improving
 WAYPOINT_STALL_MIN_DIST_M = 2.5  # ...but never while already close to it
 # Frontier exploration: measured 30/07 on all three worlds (Webots is
 # deterministic, so one run per world is conclusive). It cost marks everywhere
-# — mean overall 0.480 with it vs 0.498 without — because the extra driving hurt
+# â€” mean overall 0.480 with it vs 0.498 without â€” because the extra driving hurt
 # Efficiency without finding additional victims. Kept behind this flag: it is
 # the right answer for a longer mission, but not inside 180 s.
-# ─────────────────────────────────────────────────────────────────────────────
-#  TUNING FLAGS — every default below was set by a controlled A/B run scored by
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+#  TUNING FLAGS â€” every default below was set by a controlled A/B run scored by
 #  the competition's own marking server (one constant changed at a time,
 #  hermetic runs, see docs/MEETING_BRIEF.md for the full table). Flags that are
 #  False are features that MEASURED WORSE, kept so the finding is not lost.
-# ─────────────────────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 EXPLORE_FRONTIERS   = False
 # Progress-based waypoint abandonment: also measured worse (medium 0.437 with
 # vs 0.475 without). The flat WAYPOINT_TIMEOUT_S cap remains in force.
 STALL_ABANDON       = False
-ASSIST_ENABLED      = True   # PLAN §3.6 partner assist (A/B control)
+ASSIST_ENABLED      = True   # PLAN Â§3.6 partner assist (A/B control)
 ASSIST_SKIP_FAILED  = True   # skip targets either robot abandoned (A/B control)
 # Blocking wall cells outright (two-tier planning) measured slightly WORSE than
 # the soft cost: mean 0.468 vs 0.472, and medium lost a victim (2/4 -> 1/4).
-# Our painted map is noisy — 3x3 patches at every lidar endpoint — so hard
+# Our painted map is noisy â€” 3x3 patches at every lidar endpoint â€” so hard
 # blocking also seals narrow doorways the robot could otherwise squeeze
 # through. The finite cost acts as a safety valve. Kept as a flag.
 HARD_WALL_FIRST     = False   # exp01 (25/11) re-measured: worse, reverted
 # A robot that cannot reach one target usually cannot reach its NEIGHBOURS
-# either — they are behind the same obstruction. Measured on medium 30/07:
+# either â€” they are behind the same obstruction. Measured on medium 30/07:
 # robot1 reached (10.3,-15) at t=60 and then spent 110 s oscillating within a
 # 3 m box while all four of its remaining waypoints sat 5-6 m away in the same
 # blocked region; it scored nothing, which also halved Coordination (that
@@ -433,7 +450,7 @@ HARD_WALL_FIRST     = False   # exp01 (25/11) re-measured: worse, reverted
 # one area we blacklist a REGION_FAIL_R radius around it and skip targets
 # inside, so the robot spends its remaining seconds somewhere it can reach.
 # Measured 30/07: writing off regions COST medium a victim and produced a
-# false report (0.479 -> 0.407) — it pulled a robot away from an area it would
+# false report (0.479 -> 0.407) â€” it pulled a robot away from an area it would
 # eventually have reached. Off by default; the sink it was meant to fix is real
 # but this cure is worse than the disease.
 REGION_BLACKLIST    = False
@@ -443,13 +460,13 @@ REGION_BLACKLIST    = False
 # cut straight through a wall, so the robot drives at the wall, local avoidance
 # sidesteps, the planner re-proposes the same through-wall route, and the cycle
 # repeats. Detect "close but no progress" and follow the obstacle surface
-# instead — that is what carries a robot along a wall to its doorway.
+# instead â€” that is what carries a robot along a wall to its doorway.
 # Enabled with CONSERVATIVE timings. The aggressive version (12 s trigger, 12 s
 # follow) cost small_world 0.106: not by failing to escape traps but by hugging
 # walls instead of covering rooms, which dropped lidar coverage below
 # LEARNED_MIN_COVER so the good learned map never published (extraction 0.663 ->
 # 0.318). At 20 s / 6 s it fires 4x on small and is score-neutral there (0.547,
-# extraction 0.683) and on medium (0.479) — it escapes traps without spending
+# extraction 0.683) and on medium (0.479) â€” it escapes traps without spending
 # the coverage. Kept ON deliberately: trapping is a real, observed failure mode
 # and the judging worlds are unseen, so a benign escape hatch is worth having.
 #
@@ -460,10 +477,10 @@ REGION_BLACKLIST    = False
 # with its two victims at world y = -10.7 and -11.4, i.e. it was pressed against
 # the OUTSIDE of the south wall, 2-3 m from victims on the other side of it, and
 # the front door is ~2-3 m further WEST along that wall. At 0.33 m/s a 6 s
-# follow covers 2 m — just short of the door, every time.
+# follow covers 2 m â€” just short of the door, every time.
 # So the follow now terminates on GEOMETRY, not on a stopwatch (true Bug2): keep
 # following the surface until the robot is measurably closer to the goal AND the
-# lidar shows an open lane in the goal's direction — that is what "we have
+# lidar shows an open lane in the goal's direction â€” that is what "we have
 # reached the doorway" looks like from the robot's point of view. The timer
 # survives only as a safety cap. This is what makes it different from the
 # rejected aggressive version: the exit test fires as soon as the door is found,
@@ -482,15 +499,15 @@ WF_HANDBACK_M        = 1.2   # this close: hand straight back to the planner
 WF_LOOP_M            = 1.0   # back at the hit point => surface circumnavigated
 # MEASURED AND REJECTED (30/07): crediting the waypoint deadline with the time
 # spent following (so a follow could not consume the approach budget) cost
-# small_world 0.551 -> 0.208 in BOTH runs — 0 victims and a false report. The
+# small_world 0.551 -> 0.208 in BOTH runs â€” 0 victims and a false report. The
 # waypoint deadline is not overhead, it is what pushes a robot off a hopeless
 # target and onto the sweep leg, which is where small_world's only find happens.
 # Isolated by A/B: the leave test WITHOUT the credit scores 0.549, i.e. neutral.
 # Do not reintroduce a deadline extension without re-measuring both worlds.
 REGION_FAIL_N       = 2      # failures in one area before it is written off
 REGION_FAIL_R       = 4.0    # metres
-# Geofence slack around (flyover bbox ∪ origin mat). Diagnosed 31/07 with
-# DEBUG_VISION telemetry: at 3.5 m the fence NEVER fired — robot2 spent 240 of
+# Geofence slack around (flyover bbox âˆª origin mat). Diagnosed 31/07 with
+# DEBUG_VISION telemetry: at 3.5 m the fence NEVER fired â€” robot2 spent 240 of
 # ~700 ticks more than 1 m outside the wall bbox (deepest 3.19 m) while its
 # targets were interior victims, i.e. orbiting the building the cheap way
 # around instead of entering it. Homing was exonerated (conf 0.00 on every
@@ -506,8 +523,8 @@ ASSIST_SKIP_OWN_ONLY = True   # measured neutral; principled choice
 # apart, so any radius that treats "near a previous report" as "already dealt
 # with" must be tighter than that, or reporting one victim cancels the search
 # for its neighbour.
-# ARRIVAL RADIUS. A victim waypoint is only an ESTIMATE — measured error is
-# 1.45 m on small, 3.05 m on large, 5.11 m on medium — so the exact coordinate
+# ARRIVAL RADIUS. A victim waypoint is only an ESTIMATE â€” measured error is
+# 1.45 m on small, 3.05 m on large, 5.11 m on medium â€” so the exact coordinate
 # is routinely inside a wall or a sofa and can never be reached. Demanding
 # 0.55 m of a point that does not exist is what produced the worst failure mode
 # we have: robots sat 1.6-2.5 m from their targets oscillating for 120 s, well
@@ -515,7 +532,7 @@ ASSIST_SKIP_OWN_ONLY = True   # measured neutral; principled choice
 # ARRIVE_VIDEO_M and SCANNING from there turns an impossible drive into a look
 # around, and homing takes over the moment the camera sees denim. Sweep points
 # are real free-space coordinates, so they keep the tight radius.
-ARRIVE_VIDEO_M      = 1.6    # victim estimates: close enough to look around
+ARRIVE_VIDEO_M      = 0.6    # victim estimates: close enough to look around
 # ...and if we cannot even reach that, LOOK ANYWAY. The robots' worst failure
 # mode is oscillating 2-2.5 m short of a victim estimate for 120 s, which is
 # well inside camera range. Once we are within SCAN_NEAR_M of a victim estimate
@@ -533,7 +550,7 @@ SEEN_BODY_MAX_M     = 2.0    # exp20: only well-measured depths
 SEEN_BODY_EVERY_S   = 0.5    # exp20
 STUCK_WIGGLE        = True   # exp24: escalate a failed straight reverse
 STUCK_WIGGLE_AFTER_S = 4.0   # exp24
-SECOND_LOOK         = True   # exp08: re-scan a missed estimate from another side
+SECOND_LOOK         = False   # exp08: re-scan a missed estimate from another side
 SECOND_LOOK_R_M     = 1.2    # vantage distance from the estimate
 SCAN_NEAR_M         = 3.0
 SCAN_STUCK_S        = 8.0
@@ -541,10 +558,15 @@ ARRIVE_SWEEP_M      = 0.55   # sweep/exploration points: actual positions
 WP_RETIRE_M         = 1.2    # retire a victim waypoint this close to a report
 # Homing suppression stays WIDE, unlike waypoint retirement. Measured 30/07 on
 # large_world: at 1.0 m the second robot re-homed on an already-reported victim
-# and fired a FALSE report — confidence 0.99 -> 0.511, costing 0.064 overall.
+# and fired a FALSE report â€” confidence 0.99 -> 0.511, costing 0.064 overall.
 # Retiring a waypoint merely redirects a robot; homing leads to a REPORT, and a
 # wrong report is the most expensive mistake available in this rubric.
 HOME_BLOCK_R_M      = 1.5
+EST_BOOK            = True   # dr4: estimate-based report bookkeeping
+EST_CONSUME_R_M     = 1.5    # dr4
+EST_LICENCE_R_M     = 1.0    # dr4: the scoring radius
+ARRIVAL_REPORT      = True   # dr5
+ARRIVAL_R_M         = 0.7    # dr5
 FRONTIER_REPLAN_S   = 4.0    # how often exploration re-picks a frontier
 FRONTIER_MAX_TRIES  = 6      # A* probes per re-pick (keeps the tick cheap)
 
@@ -555,34 +577,34 @@ FRONTIER_MAX_TRIES  = 6      # A* probes per re-pick (keeps the tick cheap)
 SCAN_DURATION_S  = 6.0
 SCAN_TURN_SPEED  = 2.0   # wheel rad/s (pure rotation)
 
-# ── Obstacle handling ────────────────────────────────────────────────────────
-DANGER_FRONT_M   = 0.28   # closer than this dead ahead → reverse.
+# â”€â”€ Obstacle handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+DANGER_FRONT_M   = 0.28   # closer than this dead ahead â†’ reverse.
 
-# ── Low-obstacle (IR) + tilt guards ──────────────────────────────────────────
+# â”€â”€ Low-obstacle (IR) + tilt guards â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # 29/07 three-world runs: large_world = both robots FLIPPED on rubble within
 # 15 s (0/5, official 0.046); medium_world = robot wedged on stairs. Both
 # obstacle classes sit BELOW the lidar plane (~0.13 m). The Rosbot's four IR
 # range sensors are mounted at 0.053 m and see them; the accelerometer sees
 # the climb before the flip.
-IR_DANGER_M        = 0.35   # front IR closer than this → treat as wall ahead
-IR_CLEAR_V         = 1.9    # IR lookup maxes at 2 m; ≥ this means "nothing"
-TILT_ABORT_DEG     = 11.0   # climbing something → back off before it flips us
+IR_DANGER_M        = 0.35   # front IR closer than this â†’ treat as wall ahead
+IR_CLEAR_V         = 1.9    # IR lookup maxes at 2 m; â‰¥ this means "nothing"
+TILT_ABORT_DEG     = 11.0   # climbing something â†’ back off before it flips us
 TILT_ESCAPE_S      = 1.2    # reverse duration after a tilt trigger
 # An accelerometer reads gravity PLUS linear acceleration: speed steps look
-# like tilt (0.8·MAX in one tick ≈ tens of degrees of apparent lean). The raw
+# like tilt (0.8Â·MAX in one tick â‰ˆ tens of degrees of apparent lean). The raw
 # reading triggered a reverse right as the startup spin handed over to full
-# cruise, whose own jerk re-triggered it — the bang-bang rocking flipped both
+# cruise, whose own jerk re-triggered it â€” the bang-bang rocking flipped both
 # robots on the mat (29/07). Low-pass + sustained-exceedance separates real
 # climbing (persistent) from command jerk (spikes).
 TILT_EMA_TAU_S     = 0.4    # low-pass time constant for the tilt estimate
 TILT_SUSTAIN_S     = 0.35   # tilt must stay high this long before we react
-# Wheel-command slew limiting: commanded velocity steps of ±MAX in one tick
+# Wheel-command slew limiting: commanded velocity steps of Â±MAX in one tick
 # torque-spike the chassis (wheelies) and hammer an already-fragile physics
 # solver (large_world spams "physics step could not be computed" whenever the
-# robots move — solver failures can inject the very impulses that flip them).
-SLEW_RAMP_S        = 0.35   # 0 → MAX_SPEED command ramp time
-# Tilt-recovery: 25–80° means on our side / high-centred on rubble — worth
-# trying to rock back onto the wheels. Beyond 80° we are inverted (wheels-up:
+# robots move â€” solver failures can inject the very impulses that flip them).
+SLEW_RAMP_S        = 0.35   # 0 â†’ MAX_SPEED command ramp time
+# Tilt-recovery: 25â€“80Â° means on our side / high-centred on rubble â€” worth
+# trying to rock back onto the wheels. Beyond 80Â° we are inverted (wheels-up:
 # nothing wheels can do); freeze so odometry and the map stay unpoisoned.
 TILT_RECOVER_LO    = 25.0
 TILT_RECOVER_HI    = 80.0
@@ -598,31 +620,31 @@ LOW_PERSIST        = True   # exp07: IR/tilt/victim obstacles survive lidar eras
 POST_REPORT_BACK_S = 1.0    # exp07: straight reverse after a report (~0.25 m)
 RECOVER_PULSE_S    = 0.6    # alternate fwd/rev pulse length
 RECOVER_MAX_S      = 8.0    # wiggle burst length per attempt
-RECOVER_REST_S     = 12.0   # rest between attempts — retry forever (a beached
+RECOVER_REST_S     = 12.0   # rest between attempts â€” retry forever (a beached
                             # robot has nothing better to do; 29/07 large run:
-                            # permanent give-up stranded both robots at 25°)
+                            # permanent give-up stranded both robots at 25Â°)
 LIDAR_TILT_MAX_DEG = 6.0    # don't paint/erase the nav grid from a tilted
-                            # lidar (large's learned map scored 0.003 — a
+                            # lidar (large's learned map scored 0.003 â€” a
                             # flipped robot painted the floor as walls)
                           # MEASURED A/B (22:20 vs 22:36 runs): raising this to
                           # 0.34 with a 0.38 sidestep threshold and speed
                           # scaling pinned robot1 in a doorway for 100+ s
-                          # (doorframes always read <0.38 ahead) — 3/4 found
+                          # (doorframes always read <0.38 ahead) â€” 3/4 found
                           # collapsed to 1/4. Doorways demand assertiveness;
                           # do not re-tighten these without a full A/B.
 CLEAR_FRONT_M    = 0.40   # narrow-cone clearance needed to drive toward the goal
-STUCK_WINDOW_S   = 4.0    # if we move < STUCK_DIST_M within this window → escape
+STUCK_WINDOW_S   = 4.0    # if we move < STUCK_DIST_M within this window â†’ escape
 STUCK_DIST_M     = 0.30
 ESCAPE_S         = 2.5    # duration of an escape maneuver (reverse + turn)
 
-# ── Global route planning (soft-cost A* on the flyover wall map) ─────────────
+# â”€â”€ Global route planning (soft-cost A* on the flyover wall map) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # The flyover map (nav_grid.npy, origin-anchored) is too rough to steer on
 # directly, but good enough to route THROUGH the right doorways. We plan an A*
 # path to each victim and follow it as sub-waypoints; the lidar reactive layer
 # handles the imperfect/furniture bits locally.
 #
 # PLAN.md Part 1, measured on 28/07: ERODING the grid to "reopen doorways"
-# deleted the walls themselves (2.1k of 360k cells survived — this run's
+# deleted the walls themselves (2.1k of 360k cells survived â€” this run's
 # "drivable 357883/360000") and every route degenerated to a straight line
 # into a foyer wall. NEVER erode. Instead walls are SOFT: crossing a wall cell
 # costs high-but-finite, so real walls repel routes toward real doorways while
@@ -637,7 +659,7 @@ NAV_RES           = 0.10   # planning-grid resolution (m/px)
 # paths are chaotic, so one run measures one trajectory; judging a change on
 # the mean over a few seeds measures the controller.
 _SEED_S           = 0.05 * float(os.environ.get("SAR_SEED", "0") or 0)
-STARTUP_SPIN_S    = 3.5 + _SEED_S  # 360° lidar spin before the first route commits:
+STARTUP_SPIN_S    = 3.5 + _SEED_S  # 360Â° lidar spin before the first route commits:
                            # paints the foyer's REAL walls (5 m lidar horizon)
                            # into the grid so the initial route exits through a
                            # real doorway instead of darting at a hidden wall
@@ -648,7 +670,7 @@ NAV_SUBGOAL_M     = 0.55   # distance at which a sub-waypoint counts as reached
 NAV_REPLAN_S      = 5.0    # re-plan the route at least this often
 NAV_ASTAR_BUDGET  = 90000  # max cells A* expands before giving up (bounds stall)
 
-# ── Two-way lidar map learning (PLAN §3.4) ──────────────────────────────────
+# â”€â”€ Two-way lidar map learning (PLAN Â§3.4) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Lidar endpoints paint walls INTO the grid; the free space each ray passes
 # through erases phantom walls OUT of it. The flyover map self-corrects from
 # both sides while driving; painting triggers a re-plan so the robot routes
@@ -665,7 +687,7 @@ LIDAR_MAP_BEAMS   = 90     # beams sampled per update (of the full scan)
 # (broadcasts are 1 s apart at <=0.5 m/s, plus the chassis radius).
 PARTNER_MASK_M    = 0.7
 
-# ── End-of-mission learned-map deliverable ──────────────────────────────────
+# â”€â”€ End-of-mission learned-map deliverable â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # The marking supervisor reads map_estimate.png in save_logs() AT MISSION END
 # (verified), so the deliverable can be rewritten late in the mission from the
 # lidar-learned grid: painted walls are centimetre-accurate measurements, and
@@ -679,7 +701,7 @@ LEARNED_WRITE_TIMES   = (MISSION_S - 8.0, MISSION_S - 2.0)   # robot1 merges/wri
 # This gate let the learned map replace the flyover map once the robots had seen
 # 30% of the envelope. It earned its place while the flyover map was OURS and
 # poor (small_world ~0.46). With Zeke's extraction supplying the map, the premise
-# is gone, and the learned map turns out to be a lottery — same build, same
+# is gone, and the learned map turns out to be a lottery â€” same build, same
 # world, same coverage, wildly different marks:
 #
 #   small_world learned map, official scores:  0.906  0.144  0.144
@@ -690,7 +712,7 @@ LEARNED_WRITE_TIMES   = (MISSION_S - 8.0, MISSION_S - 2.0)   # robot1 merges/wri
 # WALLS ONLY and lidar cannot tell a wall from a sofa, so what the robots add is
 # part measurement and part furniture, in a proportion nobody controls. We are
 # judged on ONE run per world, so a stable 0.56 beats a coin flip between 0.14
-# and 0.91. medium and large are unaffected — their coverage never reached the
+# and 0.91. medium and large are unaffected â€” their coverage never reached the
 # gate anyway, which is why their maps already came from the flyover (0.308 and
 # 0.799 against our 0.457 and 0.112).
 LEARNED_MIN_COVER     = 1.01   # fraction of the building envelope the robots
@@ -698,8 +720,8 @@ LEARNED_MIN_COVER     = 1.01   # fraction of the building envelope the robots
                                # allowed to replace the flyover map
 # DISABLED (1.01 = unreachable). The idea: when the lidar contradicts most of
 # the flyover wall it observed, the flyover map is wrong and ours is better even
-# when sparse. The signal itself works beautifully — large_world reports 82-95%
-# disagreement, medium 94%, small 65% — but publishing on it MEASURED UNSAFE: a
+# when sparse. The signal itself works beautifully â€” large_world reports 82-95%
+# disagreement, medium 94%, small 65% â€” but publishing on it MEASURED UNSAFE: a
 # learned map built from ~11% coverage scored 0.068 in one large run and 0.314
 # in another (against the flyover map's 0.112). At low coverage the learned map
 # is a coin flip, so coverage remains the gate. The metric is still logged
@@ -707,7 +729,7 @@ LEARNED_MIN_COVER     = 1.01   # fraction of the building envelope the robots
 # badly misaligned.
 LEARNED_DISAGREE_FRAC = 1.01
 LEARNED_MIN_COVER_FLOOR = 0.08 # ...but never publish from almost no observation
-LEARNED_MIN_WALL_PX   = 1500   # deliverable floor (0.05 m/px px) — below this
+LEARNED_MIN_WALL_PX   = 1500   # deliverable floor (0.05 m/px px) â€” below this
                                # keep the flyover map rather than a near-empty one
 
 
@@ -715,8 +737,8 @@ def write_learned_map(sim_logs, prior, grids, bbox_rc=None, flyover=None):
     """
     Merge the robots' learned wall grids into the map_estimate.png deliverable.
 
-    prior  – pristine flyover wall grid (uint8, NxN @ NAV_RES), or None.
-    grids  – [(wall, seen), ...] per robot, same shape as prior.
+    prior  â€“ pristine flyover wall grid (uint8, NxN @ NAV_RES), or None.
+    grids  â€“ [(wall, seen), ...] per robot, same shape as prior.
 
     Deliverable = lidar-painted walls (measurements) + flyover walls that some
     robot's lidar observed and did not erase. Unobserved flyover guesswork is
@@ -749,9 +771,9 @@ def write_learned_map(sim_logs, prior, grids, bbox_rc=None, flyover=None):
 
         # COVERAGE GATE. The learned map only beats the flyover map where the
         # robots actually drove. Measured 29/07: small world (robots roam most
-        # of a compact building) learned map scored 0.796–0.889 vs flyover
+        # of a compact building) learned map scored 0.796â€“0.889 vs flyover
         # ~0.46; medium (a big building, two rooms visited) scored 0.141 vs
-        # the flyover map's 0.457 — overwriting LOST marks. So only publish
+        # the flyover map's 0.457 â€” overwriting LOST marks. So only publish
         # the learned map once enough of the envelope has been observed.
         box = np.zeros(seen.shape, bool)
         box[max(r0, 0):r1 + 1, max(c0, 0):c1 + 1] = True
@@ -761,7 +783,7 @@ def write_learned_map(sim_logs, prior, grids, bbox_rc=None, flyover=None):
             # DISAGREEMENT OVERRIDE. Coverage alone is the wrong test when the
             # flyover map is itself wrong: on large_world its walls are ~5 m
             # misaligned and it scores 0.112, while the robots' sparse learned
-            # map — only 12% coverage — scores 0.314. The robots know something
+            # map â€” only 12% coverage â€” scores 0.314. The robots know something
             # about this: driving through a claimed wall ERASES it, so the
             # fraction of observed flyover wall that the lidar contradicted is a
             # ground-truth-free measure of how wrong the flyover map is. When
@@ -779,10 +801,10 @@ def write_learned_map(sim_logs, prior, grids, bbox_rc=None, flyover=None):
                     disagree >= LEARNED_DISAGREE_FRAC
                     and cover >= LEARNED_MIN_COVER_FLOOR):
                 print(f"[learned-map] coverage {cover:.0%} < "
-                      f"{LEARNED_MIN_COVER:.0%} — keeping flyover map")
+                      f"{LEARNED_MIN_COVER:.0%} â€” keeping flyover map")
                 return False
 
-    # NAV_RES (0.1 m/px) → deliverable scale (0.05 m/px): ×2 upsample.
+    # NAV_RES (0.1 m/px) â†’ deliverable scale (0.05 m/px): Ã—2 upsample.
     hi = np.kron(merged, np.ones((2, 2), np.uint8))
     if int(hi.sum()) < LEARNED_MIN_WALL_PX:
         return False
@@ -810,7 +832,7 @@ class SARRobot:
 
         self._init_devices()
 
-        # Odometry — start at competition-defined position
+        # Odometry â€” start at competition-defined position
         sx, sy     = START_POS.get(self.robot_id, (-0.375, 0.0))
         self.x     = sx
         self.y     = sy
@@ -857,7 +879,7 @@ class SARRobot:
         self._route_cost_cache = {}
         self._lidar_map_next_t = 0.0
         self._wp_retries       = {}
-        self._assist_next_t    = 0.0     # PLAN §3.6 assist: next re-evaluation
+        self._assist_next_t    = 0.0     # PLAN Â§3.6 assist: next re-evaluation
         self._partner_target   = None    # partner's current video waypoint
         self._geofence_active  = False   # currently steering back inside
         self._frontier_next_t  = 0.0     # next frontier re-evaluation
@@ -886,7 +908,7 @@ class SARRobot:
         self._last_plan_time = -1e9
         self._load_nav_grid()
 
-        # No staggered start — every second of the 180 s mission counts; the
+        # No staggered start â€” every second of the 180 s mission counts; the
         # A* routes + lidar avoidance handle the shared start corridor.
         self._startup_ticks = 0
 
@@ -894,8 +916,9 @@ class SARRobot:
         self._partner_x = None
         self._partner_y = None
 
-        # Confirmed victim positions (ours + partner's) — used for deduplication
+        # Confirmed victim positions (ours + partner's) â€” used for deduplication
         self._reported_positions = []
+        self._consumed         = []      # dr4: estimates already reported
         self._trail            = []      # exp16: recent level-ground poses
         self._backout          = None    # exp16: points to retrace
         self._backout_until    = 0.0     # exp16
@@ -909,11 +932,11 @@ class SARRobot:
         n_sweep   = len(self._my_waypoints) - self._n_video_wps
         vid_wps   = self._my_waypoints[:self._n_video_wps]
         vid_str   = ", ".join(f"({x:.1f},{y:.1f})" for x, y in vid_wps) or "none"
-        print(f"[{self.robot_id}] Ready  –  {self._n_video_wps} video waypoints + "
+        print(f"[{self.robot_id}] Ready  â€“  {self._n_video_wps} video waypoints + "
               f"{n_sweep} sweep waypoints")
         print(f"[{self.robot_id}] Video waypoints assigned: {vid_str}")
 
-    # ── Device initialisation ─────────────────────────────────────────────
+    # â”€â”€ Device initialisation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _init_devices(self):
         # Motors
@@ -983,7 +1006,7 @@ class SARRobot:
         except Exception:
             self._depth_camera = None
 
-        # Supervisor emitter — channel 43, victim-found messages only
+        # Supervisor emitter â€” channel 43, victim-found messages only
         try:
             self._sup_emitter = self.robot.getDevice("supervisor emitter")
         except Exception:
@@ -997,14 +1020,14 @@ class SARRobot:
         except Exception:
             self._squad_tx = self._squad_rx = None
 
-    # ── Route planning ────────────────────────────────────────────────────
+    # â”€â”€ Route planning â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _plan_route(self, all_waypoints):
         """
         Primary targets are the video-derived victim waypoints (distance-
         ranked from this robot's start, split so both robots get a disjoint,
         roughly even share). Once those are exhausted, fall back to a generic
-        sweep grid covering a world-agnostic square — no hardcoded knowledge
+        sweep grid covering a world-agnostic square â€” no hardcoded knowledge
         of any one world's room layout. Both legs are nearest-neighbour
         ordered and chained continuously (sweep continues from wherever the
         video waypoints end) so no single leg jumps across the whole map.
@@ -1013,7 +1036,7 @@ class SARRobot:
         self._video_estimates = list(all_waypoints)  # RAW: reposition targets
         # Clamp drive targets into the building envelope: an estimate outside
         # the walls (small's victim4, 3 m off and beyond the NE wall) is
-        # physically unreachable — robots burned 4×40 s timeouts marching at
+        # physically unreachable â€” robots burned 4Ã—40 s timeouts marching at
         # it. Clamped, the waypoint parks the robot inside the nearest room
         # where the arrival scan can actually see the victim.
         vids = [self._clamp_to_bbox(x, y) for x, y in all_waypoints]
@@ -1035,7 +1058,7 @@ class SARRobot:
         """The flyover bbox is only trustworthy if it reaches the origin mat
         (the takeoff corner is part of the building by construction) and spans
         a plausible building. Large world fails this: its flyover walls are
-        shifted ~5 m, the bbox starts at x≈5.7, and clamping dragged GOOD
+        shifted ~5 m, the bbox starts at xâ‰ˆ5.7, and clamping dragged GOOD
         western estimates eastward while the sweep clip starved coverage."""
         if self._flyover_bbox is None:
             return False
@@ -1046,7 +1069,7 @@ class SARRobot:
 
     def _envelope(self, slack=None):
         """Generous drivable envelope: the flyover bbox UNIONED with the origin
-        mat, plus slack. The bbox is only metre-accurate — small world's starts
+        mat, plus slack. The bbox is only metre-accurate â€” small world's starts
         1.4 m east of the true west wall, so a tight fence herded a robot that
         was legitimately inside the building (29/07: robot2, 0 victims). Slack
         must exceed the extraction's positional error."""
@@ -1065,7 +1088,7 @@ class SARRobot:
         return not (x0 <= self.x <= x1 and y0 <= self.y <= y1)
 
     def _clamp_to_bbox(self, x, y, margin=0.4):
-        """Clamp a point into the flyover building envelope — only when the
+        """Clamp a point into the flyover building envelope â€” only when the
         envelope passes the reliability gate."""
         if not self._bbox_reliable():
             return (x, y)
@@ -1074,10 +1097,10 @@ class SARRobot:
                 min(max(y, by0 + margin), by1 - margin))
 
     def _balanced_split(self, vids):
-        """PLAN §3.1–3.2: divide victims into two groups (sizes differing ≤1)
+        """PLAN Â§3.1â€“3.2: divide victims into two groups (sizes differing â‰¤1)
         minimising total soft-cost A* route length, each robot's route anchored
         on its furthest victim (crow flies, visited last) with the intermediate
-        order brute-forced by total A* length. Deterministic — both robots
+        order brute-forced by total A* length. Deterministic â€” both robots
         compute the identical assignment from START_POS and the startup grid."""
         from itertools import combinations, permutations
         starts = {r: START_POS[r] for r in ("robot1", "robot2")}
@@ -1136,13 +1159,13 @@ class SARRobot:
         # Victims are inside the building; sweep waypoints outside its walls
         # only march robots into open ground (18:02 run: robot2 walked 30 m
         # off-map on sweep points). Clip the sweep to the flyover wall bbox +
-        # margin — the flyover map is too misaligned to route on, but its
+        # margin â€” the flyover map is too misaligned to route on, but its
         # overall extent is still a serviceable building envelope.
         if getattr(self, "_flyover_bbox", None):
             bx0, bx1, by0, by1 = self._flyover_bbox
             # The takeoff mat is part of the building by construction, so the
             # envelope must reach the origin. A bbox that doesn't (large: its
-            # flyover walls sit ~5 m shifted) is under-covering — union it
+            # flyover walls sit ~5 m shifted) is under-covering â€” union it
             # with the origin and widen the margin instead of starving the
             # sweep (previous run: only 24+12 sweep waypoints survived).
             m = 1.0 if self._bbox_reliable() else 3.0
@@ -1156,8 +1179,8 @@ class SARRobot:
     @staticmethod
     def _nn_order(points, start_xy):
         """Greedy nearest-neighbour ordering from start_xy. Guarantees every
-        leg goes to the closest remaining target — never a jump across the
-        whole map — regardless of how the points were generated."""
+        leg goes to the closest remaining target â€” never a jump across the
+        whole map â€” regardless of how the points were generated."""
         ordered, cx, cy, remaining = [], start_xy[0], start_xy[1], list(points)
         while remaining:
             nxt = min(remaining, key=lambda p: math.hypot(p[0] - cx, p[1] - cy))
@@ -1166,18 +1189,18 @@ class SARRobot:
             remaining.remove(nxt)
         return ordered
 
-    # ── Sensing ───────────────────────────────────────────────────────────
+    # â”€â”€ Sensing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def heading(self):
         """Current heading in radians (compass when available).
 
         World is Z-up ENU (East=+X, North=+Y, Up=+Z), so the compass's north
-        vector lies in the X-Y plane: (cx, cy) = (sin ψ, cos ψ) for body yaw ψ
-        measured CCW from world +X. Heading is therefore atan2(cx, cy) — the
+        vector lies in the X-Y plane: (cx, cy) = (sin Ïˆ, cos Ïˆ) for body yaw Ïˆ
+        measured CCW from world +X. Heading is therefore atan2(cx, cy) â€” the
         same convention the flyover IMU integration uses (atan2(comp_x,
-        comp_y)). The previous atan2(cx, cz) used the vertical component (≈0),
-        pinning heading near ±90° and making the robot dead-reckon in a frame
-        rotated ~90° from the world.
+        comp_y)). The previous atan2(cx, cz) used the vertical component (â‰ˆ0),
+        pinning heading near Â±90Â° and making the robot dead-reckon in a frame
+        rotated ~90Â° from the world.
         """
         if self._compass:
             cx, cy, _ = self._compass.getValues()
@@ -1185,14 +1208,14 @@ class SARRobot:
         return self.theta
 
     def _min_front_range(self):
-        """Minimum finite range in the front 120° lidar sector."""
+        """Minimum finite range in the front 120Â° lidar sector."""
         if not self._lidar:
             return float('inf')
         try:
             ranges = self._lidar.getRangeImage()
         except (ValueError, Exception):
             # Webots can return a NULL buffer on the very first simulation step
-            # for the second robot controller — treat as no obstacle.
+            # for the second robot controller â€” treat as no obstacle.
             return float('inf')
         n      = len(ranges)
         front  = ranges[n // 3: 2 * n // 3]
@@ -1200,7 +1223,7 @@ class SARRobot:
         return min(finite) if finite else float('inf')
 
     def _min_narrow_range(self):
-        """Minimum finite range in a narrow (~±20°) cone dead ahead — used to
+        """Minimum finite range in a narrow (~Â±20Â°) cone dead ahead â€” used to
         decide whether the robot can drive straight (e.g. through a doorway)
         even when the wider front sector clips a door frame or nearby furniture."""
         if not self._lidar:
@@ -1210,14 +1233,14 @@ class SARRobot:
         except (ValueError, Exception):
             return float('inf')
         n = len(ranges)
-        c = n // 2                      # front is the centre of the 360° scan
-        w = max(1, int(n * 0.055))      # ~±20°
+        c = n // 2                      # front is the centre of the 360Â° scan
+        w = max(1, int(n * 0.055))      # ~Â±20Â°
         seg = ranges[c - w:c + w]
         finite = [r for r in seg if r < 1e5]
         return min(finite) if finite else float('inf')
 
     def _clear_side(self):
-        """Return 'left' or 'right' — whichever side has more clearance."""
+        """Return 'left' or 'right' â€” whichever side has more clearance."""
         if not self._lidar:
             return 'right'
         try:
@@ -1252,7 +1275,7 @@ class SARRobot:
         `pi - 2*pi*i/n`, so the inverse mapping is `i = n*(pi - beta)/(2*pi)`,
         taken modulo n. Used by the Bug2 leave test to ask the one question that
         matters while following a wall: is there now an open lane toward the
-        goal — i.e. have we arrived at the doorway?"""
+        goal â€” i.e. have we arrived at the doorway?"""
         if not self._lidar:
             return float('inf')
         try:
@@ -1276,7 +1299,7 @@ class SARRobot:
 
         Three ways to be done: (a) we are close enough that the planner can
         finish the job; (b) we are measurably nearer the goal than at the hit
-        point AND the lidar shows an open lane toward it — a doorway; (c) we
+        point AND the lidar shows an open lane toward it â€” a doorway; (c) we
         have come back to the hit point, so the surface encloses us and no
         amount of further following will help."""
         if dist < WF_HANDBACK_M:
@@ -1292,7 +1315,7 @@ class SARRobot:
                 and math.hypot(self.x - self._wf_hit[0],
                                self.y - self._wf_hit[1]) < WF_LOOP_M):
             print(f"[{self.robot_id}] Followed the surface back to where it was "
-                  f"met — {dist:.1f} m from ({tx:.1f},{ty:.1f}) is enclosed")
+                  f"met â€” {dist:.1f} m from ({tx:.1f},{ty:.1f}) is enclosed")
             return True
         return False
 
@@ -1326,7 +1349,7 @@ class SARRobot:
     def obstacle_ahead(self, threshold=0.6):
         return self._min_front_range() < threshold
 
-    # ── Odometry ──────────────────────────────────────────────────────────
+    # â”€â”€ Odometry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def update_odometry(self):
         """Update (x, y, theta) from wheel encoders; use compass for heading when available."""
@@ -1429,7 +1452,7 @@ class SARRobot:
                       % (self.robot_id, now, math.hypot(dx, dy), e_move, e_stay,
                          self._slip_count))
 
-    # ── Actuation ─────────────────────────────────────────────────────────
+    # â”€â”€ Actuation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def set_speeds(self, left, right):
         left  = max(-MAX_SPEED, min(MAX_SPEED, left))
@@ -1448,7 +1471,7 @@ class SARRobot:
     def stop(self):
         self.set_speeds(0, 0)
 
-    # ── Communication ─────────────────────────────────────────────────────
+    # â”€â”€ Communication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _trail_step(self):
         """exp16: record level-ground poses every 5 cm (last ~10 m)."""
@@ -1518,7 +1541,7 @@ class SARRobot:
         if not self._sup_emitter:
             return
         try:
-            # The sim ends the moment the LAST victim is reported — make sure
+            # The sim ends the moment the LAST victim is reported â€” make sure
             # the learned-map deliverable is on disk before this send.
             self._write_learned_deliverable()
         except Exception:
@@ -1532,6 +1555,9 @@ class SARRobot:
         }
         self._sup_emitter.send(json.dumps(msg).encode())
         self._reported_positions.append((self.x, self.y))
+        if EST_BOOK:
+            _bp = self._body_point() or (self.x, self.y)
+            self._consume_estimate(_bp[0], _bp[1])
         self._broadcast_victim(self.x, self.y)
         self._paint_victim_body()
         # exp07: we are parked against the body; the next move is usually a
@@ -1550,9 +1576,70 @@ class SARRobot:
         """True if any confirmed victim (ours or partner's) is within radius metres.
         0.5 m: prevents exact double-reports while allowing the streaming check to
         fire a TRUE verdict when the robot is 0.3 m from victim1/3 bodies (which are
-        0.70/0.73 m from their markers — within the 1.0 m scoring radius)."""
+        0.70/0.73 m from their markers â€” within the 1.0 m scoring radius)."""
         return any(math.hypot(x - rx, y - ry) < radius
                    for rx, ry in self._reported_positions)
+
+    def _consume_estimate(self, x, y):
+        """dr4: mark the nearest unconsumed flyover estimate as reported."""
+        best, bd = None, EST_CONSUME_R_M
+        for e in getattr(self, "_video_estimates", []):
+            if e in self._consumed:
+                continue
+            d = math.hypot(e[0] - x, e[1] - y)
+            if d < bd:
+                best, bd = e, d
+        if best is not None:
+            self._consumed.append(best)
+            print(f"[{self.robot_id}] dr4 estimate ({best[0]:.2f},{best[1]:.2f}) "
+                  f"consumed by report near ({x:.2f},{y:.2f})")
+
+    def _body_point(self):
+        """dr4: ground position of the candidate in view, or None."""
+        v = self._last_vision or {}
+        d = v.get("depth", float("inf"))
+        if v.get("why") != "candidate" or not math.isfinite(d):
+            return None
+        try:
+            hf = float(self._camera.getFov())
+        except Exception:
+            hf = 1.0
+        th = self.theta - math.atan(v.get("x_offset", 0.0) * math.tan(hf * 0.5))
+        return (self.x + (d + 0.3) * math.cos(th), self.y + (d + 0.3) * math.sin(th))
+
+    def _est_licence(self):
+        """dr4: the unconsumed estimate the candidate in view belongs to, if it
+        is within EST_LICENCE_R_M of it and nearer to it than to any consumed
+        estimate. None otherwise."""
+        if not EST_BOOK:
+            return None
+        bp = self._body_point()
+        if bp is None:
+            return None
+        best, bd = None, EST_LICENCE_R_M
+        for e in getattr(self, "_video_estimates", []):
+            if e in self._consumed:
+                continue
+            d = math.hypot(e[0] - bp[0], e[1] - bp[1])
+            if d < bd:
+                best, bd = e, d
+        if best is None:
+            return None
+        if any(math.hypot(c[0] - bp[0], c[1] - bp[1]) <= bd for c in self._consumed):
+            return None
+        return best
+
+    def _report_blocked(self):
+        """Report-time dedup (1.0 m), with the dr4 licence: only an exact
+        double (0.5 m) blocks a candidate that belongs to an unconsumed
+        estimate."""
+        if not self._already_reported_nearby(self.x, self.y, radius=1.0):
+            return False
+        if self._est_licence() is not None and \
+           not self._already_reported_nearby(self.x, self.y, radius=0.5):
+            print(f"[{self.robot_id}] dr4 licensed report near a prior one")
+            return False
+        return True
 
     def _broadcast_victim(self, x, y):
         """Tell the partner robot about this confirmed victim position."""
@@ -1591,6 +1678,8 @@ class SARRobot:
                     vx, vy = float(msg["x"]), float(msg["y"])
                     if not self._already_reported_nearby(vx, vy):
                         self._reported_positions.append((vx, vy))
+                        if EST_BOOK:
+                            self._consume_estimate(vx, vy)
                         print(f"[{self.robot_id}] Partner confirmed victim @ "
                               f"({vx:.2f}, {vy:.2f})")
                 elif msg.get("type") == "fail":
@@ -1608,18 +1697,18 @@ class SARRobot:
                 pass
             self._squad_rx.nextPacket()
 
-    # ── Camera victim detection ───────────────────────────────────────────
+    # â”€â”€ Camera victim detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _camera_victim_confidence(self):
         """
         Return (confidence, min_depth_m, x_offset) for a likely victim.
 
         x_offset is the victim blob's horizontal position in the frame as a
-        fraction in [-1, +1] (0 = centred, + = to the right) — used to steer
+        fraction in [-1, +1] (0 = centred, + = to the right) â€” used to steer
         the robot toward the victim while homing.
 
         Colour-segments skin tones and bright clothing in HSV.  If a depth
-        camera is available, the detected region must be within 4 m — this
+        camera is available, the detected region must be within 4 m â€” this
         rejects false positives from distant coloured objects and scales the
         confidence score by proximity.  min_depth_m is the nearest measured
         range to the detected region (0.0 when depth is unavailable, so the
@@ -1643,8 +1732,8 @@ class SARRobot:
 
         # Skin tones (warm tones: orange-yellow, lower saturation)
         mask  = cv2.inRange(hsv, np.array([ 5, 15,  60]), np.array([25, 200, 255]))
-        # Colourful clothing — exclude pure red H<10 & H>165: the robot chassis
-        # is bright red (H≈0, S>160) and triggers false positives when visible.
+        # Colourful clothing â€” exclude pure red H<10 & H>165: the robot chassis
+        # is bright red (Hâ‰ˆ0, S>160) and triggers false positives when visible.
         mask |= cv2.inRange(hsv, np.array([10, 70,  60]), np.array([165, 255, 230]))
         k     = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
         mask  = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)
@@ -1652,7 +1741,7 @@ class SARRobot:
         # Denim gate: every Webots victim model wears blue denim (the flyover
         # detector relies on the same invariant), while lounges/tables/kitchen
         # clutter carry warm colours but no denim. Ground-truth false positives
-        # in mission runs were all furniture — require a visible denim patch
+        # in mission runs were all furniture â€” require a visible denim patch
         # before treating the colour blob as a victim at all.
         denim = cv2.inRange(hsv, np.array([95, 35, 25]), np.array([135, 255, 255]))
         denim = cv2.morphologyEx(denim, cv2.MORPH_OPEN,
@@ -1683,7 +1772,7 @@ class SARRobot:
 
         base_conf = min(0.90, ratio * 15)
         # Horizontal offset for steering (fraction of half-width, [-1,1]), taken
-        # from the denim blob's centroid — that's the victim itself, not the
+        # from the denim blob's centroid â€” that's the victim itself, not the
         # furniture that may share the warm-colour mask.
         x_offset  = (float(cents[best][0]) / w - 0.5) * 2.0
         # Default inf so the depth gate FAILS when the depth camera returns
@@ -1707,7 +1796,7 @@ class SARRobot:
                 finite = np.isfinite(d) & (d > 0.1)
                 if not finite.any():
                     # Denim with no finite depth is sky or something beyond the
-                    # range finder — never a victim we can drive to.
+                    # range finder â€” never a victim we can drive to.
                     return self._vision_reject("denim-no-depth", blob=blob_frac,
                                                ratio=ratio)
                 d, rows = d[finite], rows[finite]
@@ -1719,7 +1808,7 @@ class SARRobot:
                                                ratio=ratio, depth=min_depth)
 
                 # Height above the floor: level camera at CAM_HEIGHT_M, pixel
-                # row → elevation angle → h = cam_h + z·tan(elev).
+                # row â†’ elevation angle â†’ h = cam_h + zÂ·tan(elev).
                 hf   = float(self._depth_camera.getFov())
                 vf   = 2.0 * math.atan(math.tan(hf * 0.5) * dh / float(dw))
                 f_y  = (dh * 0.5) / math.tan(vf * 0.5)
@@ -1740,15 +1829,15 @@ class SARRobot:
                 except Exception:
                     thick_m = float('nan')
                 # A person's denim reaches down toward the floor; window glass
-                # never does. Geometry, not world knowledge — safe on unseen maps.
+                # never does. Geometry, not world knowledge â€” safe on unseen maps.
                 if med_h > VICTIM_DENIM_MAX_H_M or low_h > VICTIM_DENIM_LOW_H_M:
                     return self._vision_reject("denim-too-high", blob=blob_frac,
                                                ratio=ratio, depth=min_depth,
                                                med_h=med_h, low_h=low_h)
 
-                # PHYSICAL denim area (px × depth² / focal²) — unlike the blob
+                # PHYSICAL denim area (px Ã— depthÂ² / focalÂ²) â€” unlike the blob
                 # fraction this does not scale away with distance, so a small
-                # blue object (the 17:32 decoy: ~0.007 m² at 0.81 m) can never
+                # blue object (the 17:32 decoy: ~0.007 mÂ² at 0.81 m) can never
                 # impersonate trousers no matter how close the robot gets.
                 try:
                     fx = (w * 0.5) / math.tan(self._camera.getFov() * 0.5)
@@ -1764,11 +1853,11 @@ class SARRobot:
                 # way the body is lying relative to us, which decides whether
                 # the SCORED point (the waist centroid, projected to the floor)
                 # is within the supervisor's 1.0 m radius when we report:
-                #   broadside  → blob ~1.0-1.7 m wide, centroid ≈ depth + 0.2 m
-                #   end-on     → blob ~0.3-0.5 m wide, centroid ≈ depth + 0.85 m
+                #   broadside  â†’ blob ~1.0-1.7 m wide, centroid â‰ˆ depth + 0.2 m
+                #   end-on     â†’ blob ~0.3-0.5 m wide, centroid â‰ˆ depth + 0.85 m
                 # Measured on large_world 30/07: a robot reported at 0.7 m depth
-                # while the centroid was 1.43 m away — verdict False, confidence
-                # 0.99 → 0.511, AND its own report then blocked it from closing
+                # while the centroid was 1.43 m away â€” verdict False, confidence
+                # 0.99 â†’ 0.511, AND its own report then blocked it from closing
                 # on the real victim it was still approaching.
                 blob_w_px = float(stats[best, cv2.CC_STAT_WIDTH])
                 width_m = blob_w_px * min_depth / fx
@@ -1797,7 +1886,7 @@ class SARRobot:
 
     def _vision_reject(self, why, **fields):
         """Record why the detection gate closed, and return the null detection.
-        Purely diagnostic bookkeeping — the return value is unchanged."""
+        Purely diagnostic bookkeeping â€” the return value is unchanged."""
         rec = {"why": why, "conf": 0.0, "depth": fields.pop("depth", float('inf'))}
         rec.update(fields)
         self._last_vision = rec
@@ -1836,7 +1925,7 @@ class SARRobot:
                  self._tilt_deg_now))
 
     def _victim_false_positive_zone(self):
-        """True near the origin mat or the partner robot — both trigger HSV
+        """True near the origin mat or the partner robot â€” both trigger HSV
         false positives (building textures, the partner's red chassis)."""
         if math.hypot(self.x, self.y) < 3.0:
             return True
@@ -1852,7 +1941,8 @@ class SARRobot:
             self._home_block = "fp-zone"
             return
         if self._already_reported_nearby(self.x, self.y,
-                                         radius=HOME_BLOCK_R_M):
+                                         radius=HOME_BLOCK_R_M) and \
+           self._est_licence() is None:
             self._home_block = "near-prior-report"
             return
         if self.robot.getTime() < self._home_cooldown_until:
@@ -1860,7 +1950,7 @@ class SARRobot:
             return
         conf, depth, _ = self._camera_victim_confidence()
         # Require a FINITE denim depth in range: a denim patch with no depth
-        # reading is a victim on the far side of a wall/doorway — homing at it
+        # reading is a victim on the far side of a wall/doorway â€” homing at it
         # just rams the wall (seen in mission logs).
         if conf >= APPROACH_ENTER_CONF and math.isfinite(depth) \
            and depth <= APPROACH_ENTER_M:
@@ -1880,7 +1970,7 @@ class SARRobot:
         report. Aborts on timeout or if the victim is lost from view."""
         now = self.robot.getTime()
 
-        # ── PLAN §3.5: repositioning toward a CSV estimate before reporting ──
+        # â”€â”€ PLAN Â§3.5: repositioning toward a CSV estimate before reporting â”€â”€
         if self._repositioning is not None:
             ex, ey = self._repositioning
             d = math.hypot(ex - self.x, ey - self.y)
@@ -1891,7 +1981,7 @@ class SARRobot:
                             self.y - self._repo_prev[1]) > 0.15:
                 self._repo_prev, self._repo_stall_t = (self.x, self.y), now
             elif now - self._repo_stall_t > 2.5:
-                stalled = True                    # furniture in the way — report here
+                stalled = True                    # furniture in the way â€” report here
             # exp06: a lying body is a low obstacle the lidar cannot see, and
             # the IR guard is off while closing on a victim. When the front IR
             # finds it right ahead, driving on means climbing the victim
@@ -1902,7 +1992,7 @@ class SARRobot:
             if d <= REPOSITION_STOP_M or now > self._repo_deadline or stalled:
                 self.stop()
                 self._repositioning = None
-                if not self._already_reported_nearby(self.x, self.y, radius=1.0):
+                if not self._report_blocked():
                     self.report_victim()
                 if self.target_idx < len(self._my_waypoints):
                     tx, ty = self._my_waypoints[self.target_idx]
@@ -1921,7 +2011,7 @@ class SARRobot:
             self._end_homing(advance=False)      # keep the waypoint; cooldown
             return
 
-        # Close enough and still see it → park, confirm over several frames,
+        # Close enough and still see it â†’ park, confirm over several frames,
         # then report (once). A SINGLE frame satisfying the gate is what
         # produced the standing false positive; holding station for
         # REPORT_STREAK_N ticks costs a fraction of a second and is the
@@ -1954,14 +2044,14 @@ class SARRobot:
                 self._repo_deadline   = now + REPOSITION_TIMEOUT_S
                 self._repo_prev       = None
                 self._home_start_time = now
-                print(f"[{self.robot_id}] Denim locked — repositioning toward "
+                print(f"[{self.robot_id}] Denim locked â€” repositioning toward "
                       f"estimate ({est[0]:.2f},{est[1]:.2f}) before reporting")
                 return
-            if not self._already_reported_nearby(self.x, self.y, radius=1.0):
+            if not self._report_blocked():
                 self.report_victim()
             # Retire the waypoint ONLY when the find is at the waypoint we were
             # driving to. An opportunistic sighting en route (or a false one)
-            # must not delete a real target from the itinerary — the old
+            # must not delete a real target from the itinerary â€” the old
             # unconditional advance=True did exactly that.
             if self.target_idx < len(self._my_waypoints):
                 tx, ty   = self._my_waypoints[self.target_idx]
@@ -1984,7 +2074,7 @@ class SARRobot:
                 self._end_homing(advance=False)
                 return
 
-        # Lost the victim → rotate to reacquire; abort if lost too long
+        # Lost the victim â†’ rotate to reacquire; abort if lost too long
         if conf < 0.15:
             self._home_lost_ticks += 1
             self.set_speeds(-SCAN_TURN_SPEED, SCAN_TURN_SPEED)
@@ -1993,7 +2083,7 @@ class SARRobot:
             return
         self._home_lost_ticks = 0
 
-        # A wall (not the victim) directly ahead → sidestep toward clearer side
+        # A wall (not the victim) directly ahead â†’ sidestep toward clearer side
         front = self._min_front_range()
         if front < 0.25 and not (math.isfinite(depth) and depth < 0.7):
             if self._clear_side() == 'left':
@@ -2021,7 +2111,7 @@ class SARRobot:
         return best, bd
 
     def _end_homing(self, advance=False):
-        """Leave homing state. advance=True only after a successful report —
+        """Leave homing state. advance=True only after a successful report â€”
         a failed homing keeps the waypoint and sets a cooldown so the robot
         resumes its route instead of re-homing at the same blocked sighting."""
         self._homing          = False
@@ -2036,17 +2126,17 @@ class SARRobot:
         if not advance:
             self._home_cooldown_until = self.robot.getTime() + 8.0
 
-    # ── Global route planning (A* on the flyover wall map) ────────────────
+    # â”€â”€ Global route planning (A* on the flyover wall map) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _load_nav_grid(self):
         """LIDAR-FIRST routing grid. The flyover wall map measured misaligned
-        by 0.7–1.5 m in a per-world random direction (VO drift; small −0.25,−1.30 /
-        medium −0.25,+0.65 / large −1.45,+0.15 m vs ground truth) — walls that
+        by 0.7â€“1.5 m in a per-world random direction (VO drift; small âˆ’0.25,âˆ’1.30 /
+        medium âˆ’0.25,+0.65 / large âˆ’1.45,+0.15 m vs ground truth) â€” walls that
         wrong seal real doorways and open fake ones, causing the darting-at-
         walls behaviour. So the ROUTING grid starts EMPTY and is populated
         exclusively by the lidar learner (startup spin + 5 m horizon while
         driving). The flyover contributes only its wall bounding box (sweep
-        containment) — its victim estimates are handled separately and remain
+        containment) â€” its victim estimates are handled separately and remain
         trusted."""
         self._nav_wall  = None
         self._nav_cost  = None
@@ -2082,12 +2172,12 @@ class SARRobot:
                   f"lidar-first (empty prior; flyover bbox "
                   f"{'set' if self._flyover_bbox else 'none'})")
         except Exception as e:
-            print(f"[{self.robot_id}] Nav map init failed ({e}) — reactive nav only")
+            print(f"[{self.robot_id}] Nav map init failed ({e}) â€” reactive nav only")
             self._nav_wall = None
 
     def _cost_grid(self):
         """Traversal-cost grid derived from the wall grid: wall cells cost
-        NAV_WALL_COST (finite — crossable when there is no better way), cells
+        NAV_WALL_COST (finite â€” crossable when there is no better way), cells
         within NAV_INFLATE_M of a wall cost NAV_NEAR_COST (clearance by
         inflation only), everything else costs 1. Rebuilt lazily whenever the
         lidar learner edits the wall grid."""
@@ -2110,7 +2200,7 @@ class SARRobot:
         return self._nav_cost
 
     def _w2c(self, x, y):
-        """Mat-frame metres → (row, col). Origin at grid centre, +X→+col, +Y→-row."""
+        """Mat-frame metres â†’ (row, col). Origin at grid centre, +Xâ†’+col, +Yâ†’-row."""
         n = self._nav_N
         return int(round(n / 2 - y / NAV_RES)), int(round(n / 2 + x / NAV_RES))
 
@@ -2127,10 +2217,10 @@ class SARRobot:
 
         hard=False: every cell is traversable (walls just cost a lot), so a
         route always exists inside the budget; a huge cost still flags a
-        suspect map (PLAN §1 self-check).
+        suspect map (PLAN Â§1 self-check).
 
         hard=True: wall cells are IMPASSABLE. Used as the first attempt by
-        _plan_path — a soft finite wall cost lets a short route through a wall
+        _plan_path â€” a soft finite wall cost lets a short route through a wall
         beat a long route round it, which is what made the robots drive into
         walls. Blocking walls is also FASTER to search, not slower: raising
         NAV_WALL_COST instead (tried 300 on 30/07) weakens the unit-cost
@@ -2182,7 +2272,7 @@ class SARRobot:
 
     def _frontier_goal(self):
         """Nearest reachable FRONTIER: a cell we have observed to be free that
-        borders unobserved space — i.e. the edge of this robot's knowledge.
+        borders unobserved space â€” i.e. the edge of this robot's knowledge.
 
         Driving frontiers instead of a fixed lattice is what lets the pair find
         rooms the flyover never revealed (medium_world's east room is reached
@@ -2310,7 +2400,7 @@ class SARRobot:
 
     def _route_cost(self, p, q):
         """Cost-weighted A* route length (grid units) between two mat-frame
-        points — the metric PLAN §3.1 minimises when splitting victims. Cached;
+        points â€” the metric PLAN Â§3.1 minimises when splitting victims. Cached;
         deterministic across both robots (depends only on the startup grid)."""
         key = (round(p[0], 2), round(p[1], 2), round(q[0], 2), round(q[1], 2))
         if key in self._route_cost_cache:
@@ -2323,14 +2413,14 @@ class SARRobot:
         return cost
 
     def _update_map_from_lidar(self):
-        """Two-way map learning (PLAN §3.4): endpoints of lidar rays paint
+        """Two-way map learning (PLAN Â§3.4): endpoints of lidar rays paint
         walls INTO the wall grid; the free space each ray passes through erases
         phantom walls OUT of it. Painting invalidates the current path so the
         next tick re-plans around the wall we just met."""
         if self._nav_wall is None or not self._lidar:
             return
         if self._tilt_deg_now > LIDAR_TILT_MAX_DEG:
-            return    # tilted lidar sweeps floor/ceiling — everything it
+            return    # tilted lidar sweeps floor/ceiling â€” everything it
                       # "sees" is phantom (flipped robot painted a 0.003 map)
         now = self.robot.getTime()
         if now < self._lidar_map_next_t:
@@ -2369,7 +2459,7 @@ class SARRobot:
                         wall[rr, cc] = 0
                         changed = True
                 d += NAV_RES
-            # Paint the endpoint as wall — a 3x3 patch, not a single cell, so
+            # Paint the endpoint as wall â€” a 3x3 patch, not a single cell, so
             # a wall met head-on gains enough mass that crossing it costs more
             # than the doorway detour (single cells were crossable too cheaply:
             # the 18:02 run's robots kept nosing the same wall).
@@ -2392,12 +2482,12 @@ class SARRobot:
         if painted and now - self._last_plan_time > 1.5:
             self._path = None                          # re-plan around new walls
 
-    # ── End-of-mission learned-map deliverable ─────────────────────────────
+    # â”€â”€ End-of-mission learned-map deliverable â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _learned_map_step(self):
         """Dump this robot's learned grid every LEARNED_SAVE_EVERY_S; robot1
         additionally merges both grids and rewrites map_estimate.png at
-        LEARNED_WRITE_TIMES. Everything best-effort — a failure here must
+        LEARNED_WRITE_TIMES. Everything best-effort â€” a failure here must
         never touch the mission."""
         if self._nav_wall is None or not self._sim_logs:
             return
@@ -2546,7 +2636,7 @@ class SARRobot:
             self._path = None
 
     def _ir_front_m(self):
-        """Nearest reading of the two front IR sensors (0.053 m mount height —
+        """Nearest reading of the two front IR sensors (0.053 m mount height â€”
         sees stairs/rubble below the lidar plane). inf when clear."""
         vals = []
         for nm in ("fl_range", "fr_range"):
@@ -2599,7 +2689,7 @@ class SARRobot:
 
         heading_error = (math.atan2(gy - self.y, gx - self.x) - self.theta
                          + math.pi) % (2 * math.pi) - math.pi
-        # Steering scaled to cruise speed; large errors → rotate in place so a
+        # Steering scaled to cruise speed; large errors â†’ rotate in place so a
         # fast robot doesn't arc wide past the sub-waypoint.
         if abs(heading_error) > 1.2:
             w = MAX_SPEED * 0.4 * (1 if heading_error > 0 else -1)
@@ -2608,7 +2698,7 @@ class SARRobot:
         turn  = MAX_SPEED * 0.45 * heading_error
         speed = MAX_SPEED * 0.8
         front = self._min_front_range()
-        # IR low-obstacle override — but NOT while closing on a victim: a
+        # IR low-obstacle override â€” but NOT while closing on a victim: a
         # lying victim is itself a low obstacle, and the whole point of the
         # approach is to get within 1.0 m of it.
         if self._repositioning is None and not self._homing:
@@ -2631,7 +2721,7 @@ class SARRobot:
             self._avoid_ticks = 0
             self.set_speeds(speed - turn, speed + turn)
 
-    # ── Navigation ────────────────────────────────────────────────────────
+    # â”€â”€ Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def navigate_step(self):
         """
@@ -2653,26 +2743,26 @@ class SARRobot:
         """
         if self.target_idx >= self._n_video_wps:
             self._maybe_assist_partner()
-            # Optional frontier exploration (OFF by default — see
+            # Optional frontier exploration (OFF by default â€” see
             # EXPLORE_FRONTIERS for the measurement that decided it).
             if EXPLORE_FRONTIERS:
                 self._maybe_frontier_target(self.robot.getTime())
 
-        # ── Geofence ── Victims are inside the building; a robot outside it is
+        # â”€â”€ Geofence â”€â”€ Victims are inside the building; a robot outside it is
         # wasting the mission at best and driving off the world plane at worst
         # (29/07 small run: robot1 ended at (13.4,3.6), beyond the NE wall,
         # stranded off the floor for the last 40 s). Override the itinerary and
         # steer back inside until we are within the envelope again.
         if self._outside_envelope():
             # Head back to the nearest point comfortably inside the envelope
-            # (not the bbox edge — that is itself uncertain).
+            # (not the bbox edge â€” that is itself uncertain).
             x0, x1, y0, y1 = self._envelope(slack=2.0)
             gx = min(max(self.x, x0), x1)
             gy = min(max(self.y, y0), y1)
             if not self._geofence_active:
                 self._geofence_active = True
                 print(f"[{self.robot_id}] Outside building envelope at "
-                      f"({self.x:.1f},{self.y:.1f}) — returning to "
+                      f"({self.x:.1f},{self.y:.1f}) â€” returning to "
                       f"({gx:.1f},{gy:.1f})")
             self._drive_toward(gx, gy, self.robot.getTime())
             return
@@ -2681,14 +2771,14 @@ class SARRobot:
         # Retire video waypoints whose victim is already confirmed. Estimates
         # carry ~1.5 m of error, so a report within 3 m of the estimate IS that
         # victim. 29/07 small run: robot1 found victim4 at (9.02,5.89) then
-        # spent 90 s still driving at its estimate (9.56,8.60) — through the NE
+        # spent 90 s still driving at its estimate (9.56,8.60) â€” through the NE
         # wall and out of the building.
         while (self.target_idx < min(self._n_video_wps,
                                      len(self._my_waypoints))):
             tx, ty = self._my_waypoints[self.target_idx]
             if self._region_blacklisted(tx, ty):
                 print(f"[{self.robot_id}] Waypoint ({tx:.1f},{ty:.1f}) "
-                      f"skipped — region written off as unreachable")
+                      f"skipped â€” region written off as unreachable")
                 self.target_idx    += 1
                 self._wp_start_time = None
                 self._path          = None
@@ -2696,7 +2786,7 @@ class SARRobot:
             if any(math.hypot(tx - rx, ty - ry) < WP_RETIRE_M
                    for rx, ry in self._reported_positions):
                 print(f"[{self.robot_id}] Waypoint ({tx:.1f},{ty:.1f}) "
-                      f"retired — victim already confirmed")
+                      f"retired â€” victim already confirmed")
                 self.target_idx    += 1
                 self._wp_start_time = None
                 self._path          = None
@@ -2721,7 +2811,7 @@ class SARRobot:
                         self._path      = None
                         self._wp_best_dist = min(self._wp_best_dist, dist)
                         self._wp_best_t    = now_wf   # re-arm progress clock
-                        print(f"[{self.robot_id}] Wall-follow done — "
+                        print(f"[{self.robot_id}] Wall-follow done â€” "
                               f"{dist:.1f} m from ({tx:.1f},{ty:.1f}), "
                               f"lane open, back to planning")
                     else:
@@ -2739,12 +2829,12 @@ class SARRobot:
                     self._wp_best_t   = now_wf     # re-arm the progress clock
                     if self._wf_count <= 3 or self._wf_count % 5 == 0:
                         print(f"[{self.robot_id}] Trapped {dist:.1f} m from "
-                              f"({tx:.1f},{ty:.1f}) — following wall on the "
+                              f"({tx:.1f},{ty:.1f}) â€” following wall on the "
                               f"{self._wf_side} until a lane opens")
                     self._wall_follow_step()
                     return
 
-            # Waypoint timeout — skip if unreachable within allotted time. Kept
+            # Waypoint timeout â€” skip if unreachable within allotted time. Kept
             # short (vs. the ~180 s mission) so one bad video-derived estimate
             # can't eat the budget before the sweep fallback ever starts.
             now = self.robot.getTime()
@@ -2756,20 +2846,20 @@ class SARRobot:
             # closing steadily" (medium's waypoints are 20+ m out) the same as
             # "wedged against furniture". Track the best distance achieved:
             # if it hasn't improved in WAYPOINT_STALL_S we are stuck, whatever
-            # the clock says — and if it has, keep going up to the hard cap.
+            # the clock says â€” and if it has, keep going up to the hard cap.
             if dist < self._wp_best_dist - 0.3:
                 self._wp_best_dist = dist
                 self._wp_best_t    = now
             # Only judge a waypoint stalled while we are still FAR from it.
             # Within a few metres the robot is usually threading furniture at
-            # centimetre pace — exactly where victims are — and abandoning
+            # centimetre pace â€” exactly where victims are â€” and abandoning
             # there costs finds (29/07: robot2 quit both targets by t=90 and
             # never revisited victim3, which it had found at t=131 twice).
             stalled = (STALL_ABANDON
                        and dist > WAYPOINT_STALL_MIN_DIST_M
                        and (now - self._wp_best_t) > WAYPOINT_STALL_S)
             if stalled or now - self._wp_start_time > WAYPOINT_TIMEOUT_S:
-                # A timed-out VIDEO waypoint is a likely real victim — requeue
+                # A timed-out VIDEO waypoint is a likely real victim â€” requeue
                 # it once at the end of the video leg (the map has usually
                 # learned the offending wall by then) instead of abandoning it.
                 key = (round(tx, 2), round(ty, 2))
@@ -2778,7 +2868,7 @@ class SARRobot:
                     self._wp_retries[key] = 1
                     self._my_waypoints.insert(self._n_video_wps, (tx, ty))
                     self._n_video_wps += 1
-                    print(f"[{self.robot_id}] Waypoint ({tx:.1f},{ty:.1f}) timeout — requeued")
+                    print(f"[{self.robot_id}] Waypoint ({tx:.1f},{ty:.1f}) timeout â€” requeued")
                 else:
                     # Abandoned for good: remember it and tell the partner, so
                     # neither robot adopts a target that has already eaten a
@@ -2791,7 +2881,7 @@ class SARRobot:
                     # picker re-selects the very cell we just abandoned
                     # (29/07: robot1 looped on (12.5,-17.1) for 65 s).
                     self._frontier_failed.append((tx, ty))
-                    print(f"[{self.robot_id}] Waypoint ({tx:.1f},{ty:.1f}) timeout — skipping")
+                    print(f"[{self.robot_id}] Waypoint ({tx:.1f},{ty:.1f}) timeout â€” skipping")
                 self.target_idx    += 1
                 self._wp_start_time = None
                 return
@@ -2818,7 +2908,7 @@ class SARRobot:
                     self._scan_ticks_left = self._scan_duration_ticks
                 return
 
-            # ── Plan a route to the goal, follow it as sub-waypoints ──
+            # â”€â”€ Plan a route to the goal, follow it as sub-waypoints â”€â”€
             # Re-plan when the goal changes, we have no path, or the plan is stale.
             if (self._planned_goal != (tx, ty) or self._path is None
                     or now - self._last_plan_time > NAV_REPLAN_S):
@@ -2835,11 +2925,11 @@ class SARRobot:
                     self._path_idx += 1
                 gx, gy = self._path[self._path_idx]
             else:
-                gx, gy = tx, ty     # no route (no map / unreachable) → head straight
+                gx, gy = tx, ty     # no route (no map / unreachable) â†’ head straight
 
             self._drive_toward(gx, gy, now)
         else:
-            # All waypoints done — wander with directional bias toward victims:
+            # All waypoints done â€” wander with directional bias toward victims:
             # robot1 (north sweep) biased northeast; robot2 (south sweep) southeast.
             front = min(self._min_front_range(), self._ir_front_m())
             if front < 0.25:
@@ -2850,8 +2940,8 @@ class SARRobot:
                 else:
                     self.set_speeds(MAX_SPEED * 0.7, 0)      # curve right
             else:
-                # Waypoint list exhausted (shouldn't normally happen — the sweep
-                # grid alone has hundreds of entries) — hold heading and drift
+                # Waypoint list exhausted (shouldn't normally happen â€” the sweep
+                # grid alone has hundreds of entries) â€” hold heading and drift
                 # forward rather than stopping dead.
                 self.set_speeds(MAX_SPEED * 0.6, MAX_SPEED * 0.6)
 
@@ -2878,7 +2968,7 @@ class SARRobot:
         self._fail_regions.append((x, y, 1))
 
     def _maybe_assist_partner(self):
-        """PLAN §3.6 partner assist: this robot's own video leg is finished —
+        """PLAN Â§3.6 partner assist: this robot's own video leg is finished â€”
         adopt the partner's still-unconfirmed victim estimates (nearest-first)
         ahead of the sweep leg. Late in a mission both robots may briefly
         chase the same estimate; the near-prior-report gate prevents double
@@ -2900,7 +2990,7 @@ class SARRobot:
             if (round(vx, 2), round(vy, 2)) in own:
                 continue
             # 1.2 m: an estimate this close to a confirmed report (ours or the
-            # partner's, via channel 73) is that victim — already handled.
+            # partner's, via channel 73) is that victim â€” already handled.
             if any(math.hypot(vx - rx, vy - ry) < 1.2
                    for rx, ry in self._reported_positions):
                 continue
@@ -2915,7 +3005,7 @@ class SARRobot:
             if self._region_blacklisted(vx, vy):
                 continue
             # Skip the waypoint the partner is actively working right now
-            # (broadcast on channel 73) — adopting it just duplicates effort.
+            # (broadcast on channel 73) â€” adopting it just duplicates effort.
             if (self._partner_target is not None
                     and math.hypot(vx - self._partner_target[0],
                                    vy - self._partner_target[1]) < 0.6):
@@ -2983,7 +3073,7 @@ class SARRobot:
         report_victim() and ends the scan as soon as the gate passes.
         """
         conf, depth, _ = self._camera_victim_confidence()
-        # Spotted a candidate while scanning → hand off to homing (which drives
+        # Spotted a candidate while scanning â†’ hand off to homing (which drives
         # to <1 m before reporting) rather than reporting from arm's length.
         if conf >= APPROACH_ENTER_CONF and not self._victim_false_positive_zone():
             self._scanning        = False
@@ -2997,6 +3087,16 @@ class SARRobot:
         self._scan_ticks_left -= 1
         if self._scan_ticks_left <= 0:
             self._scanning      = False
+            if ARRIVAL_REPORT and EST_BOOK:
+                _ne = [e for e in getattr(self, "_video_estimates", [])
+                       if e not in self._consumed
+                       and math.hypot(e[0] - self.x, e[1] - self.y) <= ARRIVAL_R_M]
+                if _ne and not self._already_reported_nearby(self.x, self.y,
+                                                             radius=0.5):
+                    print(f"[{self.robot_id}] dr5 arrival report at estimate "
+                          f"({_ne[0][0]:.2f},{_ne[0][1]:.2f})")
+                    self._last_vision = {"why": "arrival"}
+                    self.report_victim()
             self._queue_second_look()
             self.target_idx    += 1
             self._wp_start_time = None
@@ -3005,7 +3105,7 @@ class SARRobot:
 
         self.set_speeds(-SCAN_TURN_SPEED, SCAN_TURN_SPEED)
 
-    # ── Main loop ─────────────────────────────────────────────────────────
+    # â”€â”€ Main loop â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def run(self):
         print(f"[{self.robot_id}] Mission started")
@@ -3023,17 +3123,17 @@ class SARRobot:
             if SEEN_BODY:
                 self._seen_body_step()
 
-            # ── Tilt guard ── (before any driving state can act)
+            # â”€â”€ Tilt guard â”€â”€ (before any driving state can act)
             now_g = self.robot.getTime()
             if self._tilt_deg_now > TILT_RECOVER_HI:
-                # Fully inverted: wheels-up, nothing to be done. Freeze —
+                # Fully inverted: wheels-up, nothing to be done. Freeze â€”
                 # learned-map merge duties above this line keep running.
                 self.stop()
                 continue
             if self._tilt_deg_now > TILT_RECOVER_LO:
                 # On our side / high-centred (forklift tongs, rubble): rock
                 # with straight AND turning pulses to slide off, in endless
-                # wiggle/rest cycles — physics jitter sometimes frees what a
+                # wiggle/rest cycles â€” physics jitter sometimes frees what a
                 # single burst cannot.
                 if self._recover_start is None:
                     self._recover_start = now_g
@@ -3041,8 +3141,8 @@ class SARRobot:
                         print("[%s] t=%6.1f TILT acc=(%.2f,%.2f,%.2f) cmd=(%.2f,%.2f)"
                               % ((self.robot_id, now_g) + tuple(self._accel.getValues())
                                  + (self._cmd_l, self._cmd_r)))
-                    print(f"[{self.robot_id}] Tilt {self._tilt_deg_now:.0f}° "
-                          f"— attempting recovery wiggle")
+                    print(f"[{self.robot_id}] Tilt {self._tilt_deg_now:.0f}Â° "
+                          f"â€” attempting recovery wiggle")
                 cycle = (now_g - self._recover_start) % (RECOVER_MAX_S
                                                          + RECOVER_REST_S)
                 if cycle < RECOVER_MAX_S:
@@ -3061,7 +3161,7 @@ class SARRobot:
                 if now_g - self._tilt_hi_since >= TILT_SUSTAIN_S:
                     if now_g >= self._tilt_escape_until:
                         print(f"[{self.robot_id}] Tilt "
-                              f"{self._tilt_deg_now:.0f}° — backing off")
+                              f"{self._tilt_deg_now:.0f}Â° â€” backing off")
                     if DEBUG_VISION and self._accel \
                             and now_g >= self._tilt_escape_until:
                         print("[%s] t=%6.1f TILT acc=(%.2f,%.2f,%.2f) cmd=(%.2f,%.2f)"
@@ -3090,8 +3190,8 @@ class SARRobot:
             if BACKOUT and self._backout and self._backout_step():
                 continue
 
-            # Startup 360° spin: let the lidar paint the foyer's REAL walls
-            # before the first route commits (rotate-in-place ≈2.5 rad/s →
+            # Startup 360Â° spin: let the lidar paint the foyer's REAL walls
+            # before the first route commits (rotate-in-place â‰ˆ2.5 rad/s â†’
             # a full turn comfortably inside STARTUP_SPIN_S). The first A*
             # plan then already knows where the foyer's exits are.
             now_t = self.robot.getTime()
@@ -3103,7 +3203,7 @@ class SARRobot:
                 self._spin_done = True
                 self.stop()
                 self._path = None          # plan the first route on the spun map
-                print(f"[{self.robot_id}] Startup spin complete — "
+                print(f"[{self.robot_id}] Startup spin complete â€” "
                       f"{int(self._nav_wall.sum()) if self._nav_wall is not None else 0} "
                       f"wall cells learned")
 

@@ -2074,3 +2074,7 @@ itself is unreachable. (navwhy for nw1 did not run: a path bug in the wrapper, t
 gs1 (make_gs1.py, on rp1): the planning goal is moved to the nearest cell clear of walls by NAV_INFLATE_M
 (within 1.5 m), aimed at the two medium estimates that sit 0.06 / 0.21 m from a wall. jobs49: 180 s seeds
 0-11; jobs50: 600 s seeds 0-11. Started 11:45, done about 19:30.
+ 
+## 06/12/2026 11:55 AEST: rp1 adopted as the base (Joe) 
+ 
+Joe 06/12 11:47: "Go for rp1." proposed_solution.py is now rp1 (exp24 + dr1 flyover_dr estimates + dr4 estimate book + dr5 arrival report + ARRIVE_VIDEO_M 0.6 + no reposition before report). 180 s, 12 seeds, large repaired: 2.00 / 2.25 / 2.42 of 4 / 4 / 5 (baseline 2.00 / 1.92 / 1.50); 600 s, 12 seeds: 2.33 / 2.55 / 3.60 (baseline 2.58 / 2.25 / 2.38). flyover_dr.py committed as v3 (adds LAST_SHAPES only; estimates identical). Rules 3-7 unchanged; the arrival report can report on position without camera sight when within 0.7 m of an unconsumed estimate. Joe also said not to economise for the temporary Pro plan (Max again from Wed 09/12). 

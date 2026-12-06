@@ -19,9 +19,19 @@ marker roles give a proper rotation the X and Y axes are swapped.
 Victim evidence is a connected patch of denim blue with the visible area
 of a person's legs, seen in several frames at one ground position.
 
+A denim patch is then sized up as an object (_blue_object): a person seen
+from above covers at most about 0.9 m2 whatever they wear, so a patch that
+is part of a larger blue-green object (a blanket, a machine), or sits in a
+field of other blue patches (striped bedding), is not counted, and the
+ground such an object covers is remembered so that the few views in which
+it merely looks small (cut by the frame edge, split by an occluder) do not
+resurrect it. A location whose patch is narrower than a limb is a rim or
+an edge, not a leg.
+
 Known limits (see dev/docs/post_comp_log.md): flight height is taken as
-constant after the mat leaves view; blue objects on the floor (bedding)
-are also reported.
+constant after the mat leaves view; a person lying ON a large blue surface
+would be discarded with it; the size and limb-width thresholds were set
+with the three practice recordings in view.
 
 Nothing here is keyed to a world, a recording name or a recording length.
 """
@@ -41,6 +51,19 @@ MIN_VOTES = 6
 ELEVATED_LAMBDA = 0.17      # parallax of a surface about 0.65 m up at 4.5 m
 ELEVATED_MIN_BASELINE_M = 0.6
 FRAME_STEP = 4
+CROP_M = 2.4                # neighbourhood examined round a denim patch
+CROP_PX = 192               # 80 px per metre
+# --- is the blue thing the size of a person? (see _blue_object) -----------
+BLUE_LO = np.array([80, 25, 15])      # relaxed blue-green: the OBJECT the
+BLUE_HI = np.array([140, 255, 255])   # denim patch is part of
+OBJ_MAX_M2 = 1.00           # more than any person covers seen from above
+                            # (a large adult, limbs apart: about 0.85 m2)
+OTHER_BLUE_MAX_M2 = 0.60    # most of a second person's worth of denim nearby
+BIG_OBJECT_RATIO = 0.5      # views that saw a too-big object here, per view
+                            # that saw a person-sized one
+THICK_MIN_M = 0.08          # narrower than a limb = a rim or an edge
+FOOT_CELL_M = 0.10
+FOOT_NEAR_CELLS = 4         # look 0.4 m round a view: the scatter of a cluster
 
 
 def _rot(a):
@@ -110,7 +133,7 @@ def _denim_patches(frame):
     m = cv2.inRange(hsv, DENIM_LO, DENIM_HI)
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN,
                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
-    n, _, stats, cents = cv2.connectedComponentsWithStats(m, 8)
+    n, lab, stats, cents = cv2.connectedComponentsWithStats(m, 8)
     out = []
     for i in range(1, n):
         area = float(stats[i, cv2.CC_STAT_AREA])
@@ -118,12 +141,59 @@ def _denim_patches(frame):
             continue
         if area / float(stats[i, cv2.CC_STAT_WIDTH] * stats[i, cv2.CC_STAT_HEIGHT]) < FILL_MIN:
             continue
-        out.append((cents[i][0], cents[i][1], area))
-    return out
+        out.append((cents[i][0], cents[i][1], area, i))
+    return out, hsv, lab
+
+
+def _metric_crop(img, cx, cy, s_r, interp=cv2.INTER_AREA):
+    """CROP_PX square crop covering CROP_M metres centred on a pixel; areas
+    outside the frame are zero."""
+    half = CROP_M / (2.0 * s_r)
+    M = np.array([[CROP_PX / (2.0 * half), 0.0, CROP_PX / 2.0 - cx * CROP_PX / (2.0 * half)],
+                  [0.0, CROP_PX / (2.0 * half), CROP_PX / 2.0 - cy * CROP_PX / (2.0 * half)]])
+    return cv2.warpAffine(img, M, (CROP_PX, CROP_PX), flags=interp,
+                          borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+
+
+def _blue_object(bgr, comp, valid):
+    """Size up what a denim patch belongs to, on a metric crop.
+
+    A person seen from above is at most about 0.9 m2, whatever they wear. So:
+    grow the patch through everything blue-green that touches it (shadowed
+    denim, a blue top, the rest of a blanket, the rest of a machine) and
+    measure it. Returns (object area m2, other denim area m2 in the
+    neighbourhood, object mask). Pixels outside the video frame are unknown
+    and count as nothing, so an object cut by the frame edge reads small."""
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    ok = valid > 0
+    c = (comp > 0) & ok
+    m = ((cv2.inRange(hsv, BLUE_LO, BLUE_HI) > 0) | c) & ok
+    _, lab = cv2.connectedComponents(m.astype(np.uint8), connectivity=8)
+    ids = np.unique(lab[c])
+    reg = np.isin(lab, ids[ids > 0])
+    den = (cv2.inRange(hsv, DENIM_LO, DENIM_HI) > 0) & ok
+    a = (CROP_M / CROP_PX) ** 2
+    return float(reg.sum()) * a, float((den & ~reg).sum()) * a, reg
+
+
+LAST_SHAPES = []    # bd1: (cx, cy, axis angle, length, width) per kept cluster
+
+
+def _pca(mask, scale):
+    """(unit major axis (x, y), length, width, centroid (x, y)) of a mask."""
+    ys, xs = np.nonzero(mask)
+    if len(xs) < 8:
+        return None
+    P = np.column_stack([xs, ys]).astype(float)
+    c = P.mean(0)
+    w, V = np.linalg.eigh(np.cov((P - c).T))
+    return (V[:, 1], 4.0 * np.sqrt(max(w[1], 0)) * scale,
+            4.0 * np.sqrt(max(w[0], 0)) * scale, c)
 
 
 def locate_victims(video_path, imu_path, fx, log=print):
     """Return [(x, y, votes)] in the origin-mat frame, strongest first."""
+    del LAST_SHAPES[:]
     t, dt, v, psi, gz = _load_imu(imu_path)
     cap = cv2.VideoCapture(video_path)
     n = min(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)), len(t))
@@ -192,7 +262,11 @@ def locate_victims(video_path, imu_path, fx, log=print):
         f"dead reckoning vs mat {drift:.2f} m, yaw sign {sigma:+.0f}, forward {u}")
 
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-    obs = []                                  # (x, y, cam_x, cam_y)
+    obs = []                # (x, y, cam_x, cam_y, patch thickness m)
+    cover = {}              # ground cell -> views in which a too-big blue object lay on it
+    n_big = n_ctx = 0
+    half_px = CROP_PX / 2.0
+    m_per_cpx = CROP_M / CROP_PX
     for i in range(n):
         if not cap.grab():
             break
@@ -204,11 +278,43 @@ def locate_victims(video_path, imu_path, fx, log=print):
         h, w = frame.shape[:2]
         ctr = np.array([w / 2.0, h / 2.0])
         Oi = O(i)
-        for (bx, by, area) in _denim_patches(frame):
-            if AREA_MIN_M2 <= area * s_r * s_r <= AREA_MAX_M2:
-                g = p[i] + s_r * Oi @ (np.array([bx, by]) - ctr)
-                obs.append((g[0], g[1], p[i][0], p[i][1]))
+        patches, hsv, lab = _denim_patches(frame)
+        valid_full = None
+        for (bx, by, area, li) in patches:
+            if not (AREA_MIN_M2 <= area * s_r * s_r <= AREA_MAX_M2):
+                continue
+            g = p[i] + s_r * Oi @ (np.array([bx, by]) - ctr)
+            comp = (lab == li).astype(np.uint8) * 255
+            if valid_full is None:
+                valid_full = np.full((h, w), 255, np.uint8)
+            obj, other, reg = _blue_object(
+                _metric_crop(frame, bx, by, s_r),
+                _metric_crop(comp, bx, by, s_r, cv2.INTER_NEAREST),
+                _metric_crop(valid_full, bx, by, s_r, cv2.INTER_NEAREST))
+            if obj > OBJ_MAX_M2:
+                # Bigger than a person: remember the ground it covers.
+                n_big += 1
+                vs, us = np.nonzero(reg[::3, ::3])
+                off = np.column_stack([(us * 3 - half_px) * m_per_cpx,
+                                       (vs * 3 - half_px) * m_per_cpx])
+                cells = np.floor((g + off @ Oi.T) / FOOT_CELL_M).astype(int)
+                for cl in set(map(tuple, cells)):
+                    cover[cl] = cover.get(cl, 0) + 1
+                continue
+            if other > OTHER_BLUE_MAX_M2:
+                n_ctx += 1          # one blue patch among many: a pattern
+                continue
+            thick = 2.0 * float(cv2.distanceTransform(comp, cv2.DIST_L2, 3).max()) * s_r
+            po = _pca(reg, m_per_cpx)
+            if po is None:
+                po = (np.array([1.0, 0.0]), 0.0, 0.0, np.array([half_px, half_px]))
+            ao = Oi @ po[0]
+            go = g + Oi @ ((po[3] - half_px) * m_per_cpx)
+            obs.append((g[0], g[1], p[i][0], p[i][1], thick,
+                        np.arctan2(ao[1], ao[0]), po[1], po[2], go[0], go[1]))
     cap.release()
+    log(f"[flyover_dr] denim views: {len(obs)} person-sized, {n_big} of an object "
+        f"over {OBJ_MAX_M2:.1f} m2, {n_ctx} in a field of blue")
 
     out, rest = [], list(obs)
     while rest:
@@ -218,17 +324,38 @@ def locate_victims(video_path, imu_path, fx, log=print):
         if len(mem) < MIN_VOTES:
             break
         M = np.array(mem)
-        dP, dC = M[:, :2] - M[:, :2].mean(0), M[:, 2:] - M[:, 2:].mean(0)
+        dP, dC = M[:, :2] - M[:, :2].mean(0), M[:, 2:4] - M[:, 2:4].mean(0)
         base = float(np.sqrt((dC * dC).sum(1).mean()))
         lam = -float((dP * dC).sum() / max((dC * dC).sum(), 1e-9))
         x, y = float(np.median(M[:, 0])), float(np.median(M[:, 1]))
-        # Something well above the floor slides against the camera's motion
-        # (parallax). Victims lie on the floor; a seat or shelf does not.
-        if base >= ELEVATED_MIN_BASELINE_M and lam > ELEVATED_LAMBDA:
+        big = float(np.median([
+            max(cover.get((int(np.floor(b[0] / FOOT_CELL_M)) + da,
+                           int(np.floor(b[1] / FOOT_CELL_M)) + db), 0)
+                for da in range(-FOOT_NEAR_CELLS, FOOT_NEAR_CELLS + 1)
+                for db in range(-FOOT_NEAR_CELLS, FOOT_NEAR_CELLS + 1))
+            for b in mem]))
+        thick = float(np.median(M[:, 4]))
+        if big > BIG_OBJECT_RATIO * len(mem):
+            # Left-over views of something that most views show to be too big
+            # (cut by the frame edge, or split by an occluder in these ones).
+            log(f"[flyover_dr] dropped ({x:.2f},{y:.2f}): {len(mem)} person-sized "
+                f"views against {big:.0f} of a larger blue object there")
+        elif thick < THICK_MIN_M:
+            log(f"[flyover_dr] dropped ({x:.2f},{y:.2f}): patch {thick:.3f} m "
+                f"across, narrower than a limb")
+        elif base >= ELEVATED_MIN_BASELINE_M and lam > ELEVATED_LAMBDA:
+            # Something well above the floor slides against the camera's motion
+            # (parallax). Victims lie on the floor; a seat or shelf does not.
             log(f"[flyover_dr] dropped elevated object at ({x:.2f},{y:.2f}) "
                 f"(parallax {lam:.2f} over {base:.2f} m)")
         else:
+            log(f"[flyover_dr] kept ({x:.2f},{y:.2f}) n={len(mem)} big={big:.0f} "
+                f"thick={thick:.3f} lam={lam:.2f} base={base:.2f}")
             out.append((x, y, len(mem)))
+            LAST_SHAPES.append((
+                float(np.median(M[:, 8])), float(np.median(M[:, 9])),
+                float(np.angle(np.exp(2j * M[:, 5]).mean()) / 2.0),
+                float(np.median(M[:, 6])), float(np.median(M[:, 7]))))
         rest = [b for b in rest
                 if np.hypot(best[0] - b[0], best[1] - b[1]) >= CLUSTER_R_M * 1.5]
     return out
