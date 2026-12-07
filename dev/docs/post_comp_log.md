@@ -2078,3 +2078,34 @@ gs1 (make_gs1.py, on rp1): the planning goal is moved to the nearest cell clear 
 ## 06/12/2026 11:55 AEST: rp1 adopted as the base (Joe) 
  
 Joe 06/12 11:47: "Go for rp1." proposed_solution.py is now rp1 (exp24 + dr1 flyover_dr estimates + dr4 estimate book + dr5 arrival report + ARRIVE_VIDEO_M 0.6 + no reposition before report). 180 s, 12 seeds, large repaired: 2.00 / 2.25 / 2.42 of 4 / 4 / 5 (baseline 2.00 / 1.92 / 1.50); 600 s, 12 seeds: 2.33 / 2.55 / 3.60 (baseline 2.58 / 2.25 / 2.38). flyover_dr.py committed as v3 (adds LAST_SHAPES only; estimates identical). Rules 3-7 unchanged; the arrival report can report on position without camera sight when within 0.7 m of an unconsumed estimate. Joe also said not to economise for the temporary Pro plan (Max again from Wed 09/12). 
+
+
+## 07/12/2026 11:40 AEST: gs1 not kept; variants stopped; decision note to Joe
+
+Usage: 27 % of the week (Pro plan; Joe upgrades to Max on 09/12).
+
+| Run (12 seeds, large repaired) | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| rp1, 180 s | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 |
+| gs1 (goal snapped off walls), 180 s | 1.67 | 1.67 | 2.55 (n=11) | 0.50, 0.42, 0.73 |
+| x6rp1, 600 s | 2.33 | 2.55 (n=11) | 3.60 (n=10) | 0.75, 0.82, 1.20 |
+| x6gs1, 600 s | 2.33 | 2.33 | 4.00 (n=4, 8 TIMEOUTS) | 0.58, 0.83, 2.25 |
+
+Verdict: not kept. Worse on small and medium at 180 s. Abandon counts: the two medium targets unchanged (10, 10),
+so the wall-hugging goal was not their problem; large (15.7,-7.0) fell from 7-8 to 1 (gs1 does fix that one),
+but 8 of 12 large runs at 600 s hit the wall-clock timeout, almost certainly the per-replan free-cell search
+(O(rad^2 x inflation window) in Python) slowing the controller. Not worth patching on its own.
+
+That is the tenth variant on rp1 without a clear gain. Per the plan agreed with Joe, no more variants are queued.
+The mini is idle. Decision note sent to Joe (navigation redesign options, below); nothing is built until he
+chooses, because each option is a planner-level change.
+
+Options put to Joe:
+1. Flyover wall prior in the planner: seed the nav grid with the flyover orthomosaic's floor/wall/unseen layer
+   (agentA2 format) as soft costs, so doorways are planned before the lidar sees them. About 150-250 lines.
+   Risk: the flyover maps scored only 0.12-0.28 IoU against truth, so a wrong prior can seal or invent doors.
+2. Target-directed frontier exploration: when a flyover target is not reachable in the robot's own map, drive
+   to the nearest unexplored boundary on the target's side instead of pushing at the wall, re-planning as the
+   lidar opens doorways. About 200-300 lines. Uses no flyover map, so it generalises.
+3. Room/doorway graph planner: detect doorways from lidar, plan room to room. 400+ lines, replaces the planner.
+Recommendation: 2 first (fits the evidence, world-agnostic), 1 only if 2 still leaves rooms unreached.
