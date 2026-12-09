@@ -2109,3 +2109,25 @@ Options put to Joe:
    lidar opens doorways. About 200-300 lines. Uses no flyover map, so it generalises.
 3. Room/doorway graph planner: detect doorways from lidar, plan room to room. 400+ lines, replaces the planner.
 Recommendation: 2 first (fits the evidence, world-agnostic), 1 only if 2 still leaves rooms unreached.
+
+
+## 09/12/2026 13:45 AEST: Joe: GO (option 2, target-directed exploration); tf1/tf2 built and queued
+
+Joe 09/12 13:37: "GO, we are now back on max." Read as approval of the recommended option 2 from the 07/12
+note. Told him so; options 1 and 3 are not started.
+
+Before building, checked what the robots do while failing (navstate.py, trajline.py; rp1, 180 s, 12 seeds).
+CORRECTION to 05/12: they are not parked against a wall. On five of the six targets they travel 20-37 m in
+about 80 s with almost no tilt, dithering inside a pocket about 1 m across (small (2.1,5.9): 40 s around
+(-0.5,3.3); large (15.7,-7.0): 90 s around (14.5,-1.8); medium (16.8,-15.9): 45 s around (14.3,-21.0)).
+The sixth, large (8.8,2.4), is different: the robot is tilted for 59 % of the time (beached beside victim4),
+so that one is a beaching loss, not navigation. navwhy for nw1 gave the same closest-approach figures as rp1.
+
+tf1 (make_tf1.py, about 110 lines on rp1, no planner replaced): when a flyover target shows no progress for
+6 s and is more than 1.5 m away, breadth-first search over cells the lidar has seen free (0.2 m grid, walls
+and low obstacles inflated one cell); go to the target if reachable there, otherwise to the reachable
+frontier minimising path length + straight-line distance to the target; follow that route for 12 s without
+re-planning; never pick the same frontier twice. tf2 = tf1 plus one restart of the waypoint timeout at the
+first detour. Thresholds (6 s, 12 s, 1.5 m) are untuned first guesses (rule 7 flag).
+jobs51: tf1, tf2 at 180 s, seeds 0-11, medium first; jobs52: x6tf1, x6tf2 at 600 s, seeds 0-11.
+Started 13:41; 180 s part done about 17:00, 600 s part about 22:45.
