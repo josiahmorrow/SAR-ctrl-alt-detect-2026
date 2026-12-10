@@ -2131,3 +2131,31 @@ re-planning; never pick the same frontier twice. tf2 = tf1 plus one restart of t
 first detour. Thresholds (6 s, 12 s, 1.5 m) are untuned first guesses (rule 7 flag).
 jobs51: tf1, tf2 at 180 s, seeds 0-11, medium first; jobs52: x6tf1, x6tf2 at 600 s, seeds 0-11.
 Started 13:41; 180 s part done about 17:00, 600 s part about 22:45.
+
+
+## 10/12/2026 11:40 AEST: tf1/tf2 show no gain, but the test was invalid (my bug); tf3/tf4 queued
+
+Usage: 16 % of the week (Max).
+
+| Run (12 seeds, large repaired) | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| rp1, 180 s | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 |
+| tf1, 180 s | 1.92 | 2.25 | 2.33 | 0.50, 0.92, 0.50 |
+| tf2, 180 s | 1.75 | 1.83 | 2.33 | 0.58, 0.50, 0.42 |
+| x6rp1, 600 s | 2.33 | 2.55 (n=11) | 3.60 (n=10) | 0.75, 0.82, 1.20 |
+| x6tf1, 600 s | 2.25 | 2.67 | 3.67 (n=9) | 0.67, 1.42, 2.22 |
+| x6tf2, 600 s | 2.08 | 2.67 | 4.20 (n=10) | 0.67, 1.00, 1.80 |
+
+Abandon counts for the six targets are unchanged (navfail.py) and the robots still travel 20-36 m per 80 s
+in the same pockets (navstate.py). trajline.py shows why: a tf1 route is issued and the robot does not
+follow it. Cause, in my code: the lidar painter, the stuck-escape and the low-obstacle painter each set
+self._path = None to force a re-plan; tf1 suppresses re-planning during its 12 s commitment, so the robot is
+left with no path and navigate_step falls back to driving straight at the target, i.e. into the wall.
+tf1/tf2 therefore did not test target-directed exploration. Fixed (fix_tf1.py): the committed route is kept
+and restored from the nearest point whenever it is wiped. tf3 = fixed tf1, tf4 = fixed tf2.
+jobs53 (180 s) and jobs54 (600 s), seeds 0-11, started 11:33, done about 20:45.
+
+whatsthere.py (ground truth, diagnosis only): the dithering pockets contain small (-0.4,3.4): a window in
+the wall at (0.3,4.0) and three cypress trees; large (15.2,-3.0): a wooden chair and two fire
+extinguishers in front of the 10 m wall; medium (14.3,-21.0): a pipe assembly; medium (10.2,-14.8):
+stairs and a radiator; medium estimate (16.8,-15.9) is beside a 0.8 x 1.8 m table against the wall.

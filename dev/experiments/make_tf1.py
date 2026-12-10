@@ -53,6 +53,10 @@ rep('''    def _plan_path(self, gx, gy):''',
                 self._tf_until, self._path = 0.0, None
                 return
             self._wp_best_t = now                 # committed: not "stalled"
+            if not self._path and getattr(self, "_tf_pts", None):
+                i = min(range(len(self._tf_pts)), key=lambda k: math.hypot(
+                    self.x - self._tf_pts[k][0], self.y - self._tf_pts[k][1]))
+                self._path, self._path_idx = list(self._tf_pts), min(i + 1, len(self._tf_pts) - 1)
             if self._path and math.hypot(self.x - self._path[-1][0],
                                          self.y - self._path[-1][1]) < 0.5:
                 self._tf_until, self._path = 0.0, None     # there: plan afresh
@@ -67,6 +71,7 @@ rep('''    def _plan_path(self, gx, gy):''',
         if not pts:
             return
         self._path, self._path_idx = pts, 0
+        self._tf_pts = list(pts)
         self._planned_goal, self._last_plan_time = (tx, ty), now
         self._tf_until, self._tf_target = now + TF_COMMIT_S, (tx, ty)
         self._wp_best_t = now
