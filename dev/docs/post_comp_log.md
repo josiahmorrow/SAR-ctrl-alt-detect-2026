@@ -2159,3 +2159,30 @@ whatsthere.py (ground truth, diagnosis only): the dithering pockets contain smal
 the wall at (0.3,4.0) and three cypress trees; large (15.2,-3.0): a wooden chair and two fire
 extinguishers in front of the 10 m wall; medium (14.3,-21.0): a pipe assembly; medium (10.2,-14.8):
 stairs and a radiator; medium estimate (16.8,-15.9) is beside a 0.8 x 1.8 m table against the wall.
+
+
+## 11/12/2026 11:40 AEST: tf3/tf4 (option 2, working build): no gain. Variants stopped again.
+
+Usage: 39 % of the week (Max).
+
+| Run (12 seeds, large repaired) | Small /4 | Medium /4 | Large /5 | False/run S, M, L |
+|---|---|---|---|---|
+| rp1, 180 s | 2.00 | 2.25 | 2.42 | 0.08, 0.33, 0.08 |
+| tf3, 180 s | 1.75 | 2.08 | 2.25 | 0.50, 0.58, 0.58 |
+| tf4, 180 s | 1.92 | 2.17 | 2.33 | 0.42, 0.33, 0.33 |
+| x6rp1, 600 s | 2.33 | 2.55 (n=11) | 3.60 (n=10) | 0.75, 0.82, 1.20 |
+| x6tf3, 600 s | 2.17 | 2.33 | 3.82 (n=11) | 0.75, 0.83, 1.82 |
+| x6tf4, 600 s | 2.18 (n=11) | 2.92 | 3.36 (n=11) | 1.00, 0.92, 1.82 |
+
+Verdict: target-directed exploration, with routes confirmed followed, does not raise finds at either length
+(all differences within about one standard error, signs mixed). Abandon counts for the six targets at 180 s
+are unchanged except small (8.9,6.8) under tf4 (7 -> 2); at 600 s they are as high as before. rp1 remains
+the base. Fourteen variants since rp1 have not separated from it.
+
+Reading: neither route choice (nw1, gs1, tf3/tf4) nor approach/report policy (bd, tg, sr) is the binding
+constraint. What is left is physical: the pockets hold clutter (chair, extinguishers, pipes, stairs, trees,
+a table) that the single lidar plane sees poorly, the robots beach or bounce there, and wheel odometry on a
+stuck or slipping robot drifts so its map and its own position stop agreeing. That is traversability and
+localisation, not planning. Realistic ceiling with this platform and controller family, as measured:
+about 50-58 % at 180 s and 58-76 % at 600 s on the practice worlds (large on the repaired copy). 90 % is
+not reachable by further tuning of this controller.
